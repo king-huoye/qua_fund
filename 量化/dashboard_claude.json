@@ -1,0 +1,1434 @@
+{
+  "generated_at": "2026-06-12 15:28:22",
+  "config": {
+    "model": "glm-5.1",
+    "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "use_half_kelly": true,
+    "max_single_position_pct": 0.2,
+    "max_drawdown_threshold": -0.1
+  },
+  "funds": [
+    {
+      "code": "008706",
+      "name": "建信富时100",
+      "type": "QDII",
+      "latest_nav": 1.4105,
+      "latest_date": "2026-06-10",
+      "realtime": {
+        "gsz": null,
+        "gszzl": null,
+        "gztime": "",
+        "is_trading": false
+      },
+      "returns": {
+        "1w": -1.41,
+        "1m": null,
+        "3m": null,
+        "6m": null
+      },
+      "indicators": {
+        "rsi": 31.4,
+        "macd": "死叉",
+        "macd_dif": -0.005792,
+        "macd_dea": -0.002368,
+        "macd_hist": -0.006848,
+        "boll_pos": "中轨下方",
+        "boll_bw": 4.02,
+        "ma_trend": "均线交叉",
+        "ma5": 1.4213,
+        "ma20": 1.4343,
+        "ma60": 1.4343
+      },
+      "risk": {
+        "max_drawdown": -3.58,
+        "current_drawdown": -3.18,
+        "volatility": 13.36,
+        "sharpe": -2.22,
+        "momentum": 50
+      },
+      "pullback": {
+        "score": 0.5,
+        "summary": "近期回踩MA5（06/09），待确认",
+        "near_ma": [
+          "MA5"
+        ],
+        "deviation": {
+          "MA5": -0.76,
+          "MA20": -1.66,
+          "MA60": -1.66,
+          "布林中轨": -1.66
+        }
+      },
+      "quant_signal": {
+        "signal": "持有",
+        "score": 0,
+        "reasons": "RSI偏低(31.4)，MACD死叉"
+      },
+      "ai_decision": {
+        "ai_signal": "减持",
+        "ai_score": -1,
+        "confidence": 0.55,
+        "risk_level": 4,
+        "signal_consistency": "偏空",
+        "trend_strength": "温和下跌",
+        "key_factors": [
+          "MACD死叉且净值跌破MA20与MA60，短期均线趋势偏空",
+          "RSI降至31.40逼近超卖区间，下行动量接近衰竭但尚未反转",
+          "当前回撤接近历史最大回撤极值，关键支撑位面临严峻考验"
+        ],
+        "catalyst": "富时100指数受海外宏观利好或汇率企稳提振，触发RSI超卖区间的技术性反弹修复。",
+        "short_term_view": "未来1-4周预计在1.38-1.43区间震荡寻底，RSI超卖可能引发反抽至MA5(1.42)附近，但均线压制下反弹空间受限。",
+        "medium_term_view": "中期需观察MACD绿柱收敛及均线粘合后的方向选择，若有效跌破历史最大回撤位则趋势彻底转弱。",
+        "risk_warning": "海外QDII受汇率波动与地缘政治双重扰动，当前夏普比率极低（-2.22），左侧重仓面临极差的风险收益比。",
+        "entry_timing": "等待RSI跌破30后出现底背离，或净值缩量回踩至历史最大回撤支撑位（约1.38附近）企稳再分批布局"
+      },
+      "position": {
+        "fund_code": "008706",
+        "fund_name": "建信富时100",
+        "signal": "持有",
+        "kelly_fraction": 0.0,
+        "suggested_amount": 0.0,
+        "suggested_shares": 0.0,
+        "per_tranche_amount": 0.0,
+        "tranches": 1,
+        "stop_losses": [
+          {
+            "label": "技术止损（主）",
+            "nav": 1.3682,
+            "pct_from_current": -3.0,
+            "loss_amount": 0.0,
+            "trigger_reason": "跌破 ATR(14)×2.5 止损位，果断离场"
+          },
+          {
+            "label": "心理止损（次）",
+            "nav": 1.347,
+            "pct_from_current": -4.5,
+            "loss_amount": 0.0,
+            "trigger_reason": "若主止损被穿且反弹无力，执行此位全清"
+          },
+          {
+            "label": "熔断保本线",
+            "nav": 1.2695,
+            "pct_from_current": -10.0,
+            "loss_amount": 0.0,
+            "trigger_reason": "触及组合最大回撤熔断线，强制清仓"
+          }
+        ],
+        "take_profits": [
+          {
+            "label": "第1档止盈（0.5R）",
+            "nav": 1.4317,
+            "pct_from_current": 1.5,
+            "profit_amount": 0.0,
+            "action": "减仓 1/3"
+          },
+          {
+            "label": "第2档止盈（1.0R）",
+            "nav": 1.4528,
+            "pct_from_current": 3.0,
+            "profit_amount": 0.0,
+            "action": "减仓 1/2"
+          },
+          {
+            "label": "第3档止盈（1.5R）",
+            "nav": 1.474,
+            "pct_from_current": 4.5,
+            "profit_amount": 0.0,
+            "action": "全部止盈"
+          }
+        ],
+        "max_loss_amount": 0.0,
+        "risk_reward_ratio": 1.0,
+        "var_95": 0.0,
+        "expected_annual_return": -27.16,
+        "fuse_triggered": false,
+        "fuse_reason": "",
+        "advice_text": "维持现有持仓，移动止损至 1.3682，关注 1.4317 止盈",
+        "execution_plan": "【持仓管理】\n  不新增仓位，定期复查（建议每周）\n  上移止损至：1.3682（保护既有利润）\n  止盈观察位：1.4317（+1.5%）\n  若突破 1.4528 可考虑适量减持"
+      },
+      "alerts": [
+        [
+          "caution",
+          "⚡ 当前贴近 MA5，关注入场机会"
+        ]
+      ]
+    },
+    {
+      "code": "025857",
+      "name": "华夏中证电网设备",
+      "type": "股票型-行业指数",
+      "latest_nav": 1.3664,
+      "latest_date": "2026-06-11",
+      "realtime": {
+        "gsz": 1.3676,
+        "gszzl": 0.09,
+        "gztime": "2026-06-12 15:00",
+        "is_trading": true
+      },
+      "returns": {
+        "1w": -4.77,
+        "1m": null,
+        "3m": null,
+        "6m": null
+      },
+      "indicators": {
+        "rsi": 38.8,
+        "macd": "死叉",
+        "macd_dif": -0.005328,
+        "macd_dea": 0.000265,
+        "macd_hist": -0.011186,
+        "boll_pos": "中轨下方",
+        "boll_bw": 7.26,
+        "ma_trend": "均线交叉",
+        "ma5": 1.3925,
+        "ma20": 1.4169,
+        "ma60": 1.4169
+      },
+      "risk": {
+        "max_drawdown": -6.99,
+        "current_drawdown": -6.99,
+        "volatility": 33.44,
+        "sharpe": -0.98,
+        "momentum": 50
+      },
+      "pullback": {
+        "score": 6.0,
+        "summary": "近期回踩MA5（06/05）已确认反弹↑",
+        "near_ma": [],
+        "deviation": {
+          "MA5": -1.87,
+          "MA20": -3.56,
+          "MA60": -3.56,
+          "布林中轨": -3.56
+        }
+      },
+      "quant_signal": {
+        "signal": "买入",
+        "score": 2,
+        "reasons": "RSI偏低(38.8)，MACD死叉，强回踩买点(得分6.0)，近期回踩MA5（06/05）已确认反弹↑"
+      },
+      "ai_decision": {
+        "ai_signal": "观察",
+        "ai_score": 0,
+        "confidence": 0.55,
+        "risk_level": 4,
+        "signal_consistency": "偏空",
+        "trend_strength": "温和下跌",
+        "key_factors": [
+          "均线交叉且价格偏离MA20达-3.56%呈现空头压制",
+          "MACD死叉且RSI(14)处于38.8偏弱区间动量不足",
+          "布林带带宽扩张至7.26%且处于中轨下方波动加剧"
+        ],
+        "catalyst": "若RSI跌破30进入超卖区间或放量突破MA20及布林中轨，可形成底部反转强化信号。",
+        "short_term_view": "短期在MA5附近获得支撑反弹，但上方MA20与MA60在1.42处形成双重压制，目标位难以有效突破。预计未来1-4周将在布林带下轨与中轨之间震荡筑底。",
+        "medium_term_view": "中期趋势尚未扭转，夏普比率-0.98显示风险调整收益极差，需等待均线排列修复及MACD金叉确认。",
+        "risk_warning": "当前正处于历史最大回撤-6.99%且恢复率为0%，带宽扩张意味着下行波动风险尚未释放完毕，极易发生破位加速下跌。",
+        "entry_timing": "等待RSI进入30超卖区间企稳，或放量突破MA20及布林中轨后右侧确认入场。"
+      },
+      "position": {
+        "fund_code": "025857",
+        "fund_name": "华夏中证电网设备",
+        "signal": "买入",
+        "kelly_fraction": 0.05,
+        "suggested_amount": 5000.0,
+        "suggested_shares": 3659.25,
+        "per_tranche_amount": 5000.0,
+        "tranches": 1,
+        "stop_losses": [
+          {
+            "label": "技术止损（主）",
+            "nav": 1.3169,
+            "pct_from_current": -3.62,
+            "loss_amount": 181.13,
+            "trigger_reason": "跌破 ATR(14)×2.5 止损位，果断离场"
+          },
+          {
+            "label": "心理止损（次）",
+            "nav": 1.2921,
+            "pct_from_current": -5.43,
+            "loss_amount": 271.7,
+            "trigger_reason": "若主止损被穿且反弹无力，执行此位全清"
+          },
+          {
+            "label": "熔断保本线",
+            "nav": 1.2298,
+            "pct_from_current": -10.0,
+            "loss_amount": 500.0,
+            "trigger_reason": "触及组合最大回撤熔断线，强制清仓"
+          }
+        ],
+        "take_profits": [
+          {
+            "label": "第1档止盈（0.5R）",
+            "nav": 1.3912,
+            "pct_from_current": 1.81,
+            "profit_amount": 90.57,
+            "action": "减仓 1/3"
+          },
+          {
+            "label": "第2档止盈（1.0R）",
+            "nav": 1.4159,
+            "pct_from_current": 3.62,
+            "profit_amount": 181.13,
+            "action": "减仓 1/2"
+          },
+          {
+            "label": "第3档止盈（1.5R）",
+            "nav": 1.4407,
+            "pct_from_current": 5.43,
+            "profit_amount": 271.7,
+            "action": "全部止盈"
+          }
+        ],
+        "max_loss_amount": 181.13,
+        "risk_reward_ratio": 1.0,
+        "var_95": 173.26,
+        "expected_annual_return": -30.27,
+        "fuse_triggered": false,
+        "fuse_reason": "",
+        "advice_text": "一次性建仓 5,000 元（Kelly=5.0%），止损 1.3169，第一目标 1.3912",
+        "execution_plan": "【一次性建仓计划】\n  买入金额：5,000 元（约3659.2份）\n  硬止损价：1.3169（-3.62%，亏损上限 181 元）\n  目标1（第1档止盈（0.5R））：1.3912 → 减仓 1/3\n  目标2（第2档止盈（1.0R））：1.4159 → 减仓 1/2\n  目标3（第3档止盈（1.5R））：1.4407 → 全部止盈\n  日度VaR(95%)：173 元"
+      },
+      "alerts": [
+        [
+          "warning",
+          "年化波动率 33.44%，风险偏高"
+        ],
+        [
+          "info",
+          "偏股/股票型建议设置 -8% 止损线"
+        ],
+        [
+          "info",
+          "✨ 回踩确认: 近期回踩MA5（06/05）已确认反弹↑"
+        ]
+      ]
+    },
+    {
+      "code": "025209",
+      "name": "永赢先锋半导体",
+      "type": "混合型偏股",
+      "latest_nav": 2.3073,
+      "latest_date": "2026-06-11",
+      "realtime": {
+        "gsz": 2.3084,
+        "gszzl": 0.05,
+        "gztime": "2026-06-12 15:00",
+        "is_trading": true
+      },
+      "returns": {
+        "1w": -4.67,
+        "1m": null,
+        "3m": null,
+        "6m": null
+      },
+      "indicators": {
+        "rsi": 47.6,
+        "macd": "死叉",
+        "macd_dif": -0.009434,
+        "macd_dea": -0.003394,
+        "macd_hist": -0.01208,
+        "boll_pos": "中轨下方",
+        "boll_bw": 10.48,
+        "ma_trend": "均线交叉",
+        "ma5": 2.2877,
+        "ma20": 2.335,
+        "ma60": 2.335
+      },
+      "risk": {
+        "max_drawdown": -8.99,
+        "current_drawdown": -5.15,
+        "volatility": 49.07,
+        "sharpe": 0.03,
+        "momentum": 50
+      },
+      "pullback": {
+        "score": 4.0,
+        "summary": "近期回踩MA5（06/10）已确认反弹↑",
+        "near_ma": [
+          "MA5",
+          "MA20",
+          "MA60",
+          "布林中轨"
+        ],
+        "deviation": {
+          "MA5": 0.86,
+          "MA20": -1.18,
+          "MA60": -1.18,
+          "布林中轨": -1.18
+        }
+      },
+      "quant_signal": {
+        "signal": "持有",
+        "score": 0,
+        "reasons": "MACD死叉，回踩支撑(得分4.0)，近期回踩MA5（06/10）已确认反弹↑"
+      },
+      "ai_decision": {
+        "ai_signal": "减持",
+        "ai_score": -1,
+        "confidence": 0.65,
+        "risk_level": 5,
+        "signal_consistency": "偏空",
+        "trend_strength": "温和下跌",
+        "key_factors": [
+          "MACD死叉且布林带宽扩张，短期下行风险释放中",
+          "均线交叉且跌破MA20/MA60，短期趋势受损",
+          "高波动率(49%)且夏普比率极低(0.03)，风险收益比不佳"
+        ],
+        "catalyst": "半导体板块政策利好或资金回流带动MACD金叉及突破MA20。",
+        "short_term_view": "未来1-4周预计在布林中轨(约2.33)下方震荡寻底，短期目标位在布林下轨附近，需警惕波动率扩张带来的急跌。",
+        "medium_term_view": "未来1-3月需观察半导体行业景气度能否企稳，若均线系统重新多头排列方可扭转中期弱势。",
+        "risk_warning": "49%的极高年化波动率叠加布林带宽扩张，极易出现超出历史最大回撤(-8.99%)的极端杀跌风险。",
+        "entry_timing": "等待MACD底背离或RSI跌至30以下超卖区间，且布林带缩口企稳后右侧介入。"
+      },
+      "position": {
+        "fund_code": "025209",
+        "fund_name": "永赢先锋半导体",
+        "signal": "持有",
+        "kelly_fraction": 0.0,
+        "suggested_amount": 0.0,
+        "suggested_shares": 0.0,
+        "per_tranche_amount": 0.0,
+        "tranches": 1,
+        "stop_losses": [
+          {
+            "label": "技术止损（主）",
+            "nav": 2.1524,
+            "pct_from_current": -6.71,
+            "loss_amount": 0.0,
+            "trigger_reason": "跌破 ATR(14)×2.5 止损位，果断离场"
+          },
+          {
+            "label": "心理止损（次）",
+            "nav": 2.0749,
+            "pct_from_current": -10.07,
+            "loss_amount": 0.0,
+            "trigger_reason": "若主止损被穿且反弹无力，执行此位全清"
+          },
+          {
+            "label": "熔断保本线",
+            "nav": 2.0766,
+            "pct_from_current": -10.0,
+            "loss_amount": 0.0,
+            "trigger_reason": "触及组合最大回撤熔断线，强制清仓"
+          }
+        ],
+        "take_profits": [
+          {
+            "label": "第1档止盈（0.5R）",
+            "nav": 2.3848,
+            "pct_from_current": 3.36,
+            "profit_amount": 0.0,
+            "action": "减仓 1/3"
+          },
+          {
+            "label": "第2档止盈（1.0R）",
+            "nav": 2.4622,
+            "pct_from_current": 6.71,
+            "profit_amount": 0.0,
+            "action": "减仓 1/2"
+          },
+          {
+            "label": "第3档止盈（1.5R）",
+            "nav": 2.5397,
+            "pct_from_current": 10.07,
+            "profit_amount": 0.0,
+            "action": "全部止盈"
+          }
+        ],
+        "max_loss_amount": 0.0,
+        "risk_reward_ratio": 1.0,
+        "var_95": 0.0,
+        "expected_annual_return": 3.97,
+        "fuse_triggered": false,
+        "fuse_reason": "",
+        "advice_text": "维持现有持仓，移动止损至 2.1524，关注 2.3848 止盈",
+        "execution_plan": "【持仓管理】\n  不新增仓位，定期复查（建议每周）\n  上移止损至：2.1524（保护既有利润）\n  止盈观察位：2.3848（+3.36%）\n  若突破 2.4622 可考虑适量减持"
+      },
+      "alerts": [
+        [
+          "warning",
+          "年化波动率 49.07%，风险偏高"
+        ],
+        [
+          "info",
+          "偏股/股票型建议设置 -8% 止损线"
+        ],
+        [
+          "info",
+          "✨ 回踩确认: 近期回踩MA5（06/10）已确认反弹↑"
+        ]
+      ]
+    },
+    {
+      "code": "016874",
+      "name": "广发远见智选",
+      "type": "混合型偏股",
+      "latest_nav": 1.959,
+      "latest_date": "2026-06-11",
+      "realtime": {
+        "gsz": 1.9418,
+        "gszzl": -0.88,
+        "gztime": "2026-06-12 15:00",
+        "is_trading": true
+      },
+      "returns": {
+        "1w": -2.34,
+        "1m": null,
+        "3m": null,
+        "6m": null
+      },
+      "indicators": {
+        "rsi": 46.6,
+        "macd": "金叉",
+        "macd_dif": -0.001374,
+        "macd_dea": -0.008926,
+        "macd_hist": 0.015104,
+        "boll_pos": "中轨下方",
+        "boll_bw": 13.34,
+        "ma_trend": "均线交叉",
+        "ma5": 1.9759,
+        "ma20": 1.9611,
+        "ma60": 1.9611
+      },
+      "risk": {
+        "max_drawdown": -10.74,
+        "current_drawdown": -5.01,
+        "volatility": 47.54,
+        "sharpe": -0.25,
+        "momentum": 50
+      },
+      "pullback": {
+        "score": 10,
+        "summary": "近期回踩MA5（06/08）已确认反弹↑",
+        "near_ma": [
+          "MA5",
+          "MA20",
+          "MA60",
+          "布林中轨"
+        ],
+        "deviation": {
+          "MA5": -0.86,
+          "MA20": -0.11,
+          "MA60": -0.11,
+          "布林中轨": -0.11
+        }
+      },
+      "quant_signal": {
+        "signal": "买入",
+        "score": 3,
+        "reasons": "MACD金叉，强回踩买点(得分10)，近期回踩MA5（06/08）已确认反弹↑"
+      },
+      "ai_decision": {
+        "ai_signal": "分批买入",
+        "ai_score": 1,
+        "confidence": 0.45,
+        "risk_level": 5,
+        "signal_consistency": "分歧",
+        "trend_strength": "横盘整理",
+        "key_factors": [
+          "高波动率且夏普比率负值",
+          "MACD微弱金叉与回踩MA5反弹共振",
+          "均线密集横盘待方向选择"
+        ],
+        "catalyst": "布林带扩张伴随价格放量突破MA5(1.98)将确认短期多头趋势。",
+        "short_term_view": "未来1-4周预计在1.94-1.98区间震荡筑底，近期回踩MA5反弹提供短线支撑，但需观察能否收复MA5以确认反弹有效性。",
+        "medium_term_view": "中期处于均线密集区横盘整理，若波动率持续扩张且无法有效突破，需防范向下破位风险。",
+        "risk_warning": "年化波动率高达47.54%且夏普比率为负，高波动伴随低风险调整收益，极易出现急跌深调。",
+        "entry_timing": "逢低至布林下轨或1.94支撑位附近分批布局，突破MA5(1.98)后加仓确认。"
+      },
+      "position": {
+        "fund_code": "016874",
+        "fund_name": "广发远见智选",
+        "signal": "买入",
+        "kelly_fraction": 0.04,
+        "suggested_amount": 4000.0,
+        "suggested_shares": 2041.86,
+        "per_tranche_amount": 4000.0,
+        "tranches": 1,
+        "stop_losses": [
+          {
+            "label": "技术止损（主）",
+            "nav": 1.8416,
+            "pct_from_current": -5.99,
+            "loss_amount": 239.77,
+            "trigger_reason": "跌破 ATR(14)×2.5 止损位，果断离场"
+          },
+          {
+            "label": "心理止损（次）",
+            "nav": 1.7829,
+            "pct_from_current": -8.99,
+            "loss_amount": 359.66,
+            "trigger_reason": "若主止损被穿且反弹无力，执行此位全清"
+          },
+          {
+            "label": "熔断保本线",
+            "nav": 1.7631,
+            "pct_from_current": -10.0,
+            "loss_amount": 400.0,
+            "trigger_reason": "触及组合最大回撤熔断线，强制清仓"
+          }
+        ],
+        "take_profits": [
+          {
+            "label": "第1档止盈（0.5R）",
+            "nav": 2.0177,
+            "pct_from_current": 3.0,
+            "profit_amount": 119.89,
+            "action": "减仓 1/3"
+          },
+          {
+            "label": "第2档止盈（1.0R）",
+            "nav": 2.0764,
+            "pct_from_current": 5.99,
+            "profit_amount": 239.77,
+            "action": "减仓 1/2"
+          },
+          {
+            "label": "第3档止盈（1.5R）",
+            "nav": 2.1351,
+            "pct_from_current": 8.99,
+            "profit_amount": 359.66,
+            "action": "全部止盈"
+          }
+        ],
+        "max_loss_amount": 239.77,
+        "risk_reward_ratio": 1.0,
+        "var_95": 197.05,
+        "expected_annual_return": -9.38,
+        "fuse_triggered": false,
+        "fuse_reason": "",
+        "advice_text": "一次性建仓 4,000 元（Kelly=4.0%），止损 1.8416，第一目标 2.0177",
+        "execution_plan": "【一次性建仓计划】\n  买入金额：4,000 元（约2041.9份）\n  硬止损价：1.8416（-5.99%，亏损上限 240 元）\n  目标1（第1档止盈（0.5R））：2.0177 → 减仓 1/3\n  目标2（第2档止盈（1.0R））：2.0764 → 减仓 1/2\n  目标3（第3档止盈（1.5R））：2.1351 → 全部止盈\n  日度VaR(95%)：197 元"
+      },
+      "alerts": [
+        [
+          "warning",
+          "年化波动率 47.54%，风险偏高"
+        ],
+        [
+          "info",
+          "偏股/股票型建议设置 -8% 止损线"
+        ],
+        [
+          "info",
+          "✨ 回踩确认: 近期回踩MA5（06/08）已确认反弹↑"
+        ]
+      ]
+    },
+    {
+      "code": "006075",
+      "name": "博时标普500",
+      "type": "QDII",
+      "latest_nav": 5.1687,
+      "latest_date": "2026-06-10",
+      "realtime": {
+        "gsz": null,
+        "gszzl": null,
+        "gztime": "",
+        "is_trading": false
+      },
+      "returns": {
+        "1w": -3.7,
+        "1m": null,
+        "3m": null,
+        "6m": null
+      },
+      "indicators": {
+        "rsi": 33.8,
+        "macd": "死叉",
+        "macd_dif": -0.021414,
+        "macd_dea": -0.003938,
+        "macd_hist": -0.034954,
+        "boll_pos": "下轨（超卖）",
+        "boll_bw": 4.71,
+        "ma_trend": "均线交叉",
+        "ma5": 5.2653,
+        "ma20": 5.3189,
+        "ma60": 5.3189
+      },
+      "risk": {
+        "max_drawdown": -4.38,
+        "current_drawdown": -4.38,
+        "volatility": 13.55,
+        "sharpe": -3.44,
+        "momentum": 50
+      },
+      "pullback": {
+        "score": 0.0,
+        "summary": "近期回踩MA5（06/09），待确认",
+        "near_ma": [],
+        "deviation": {
+          "MA5": -1.83,
+          "MA20": -2.82,
+          "MA60": -2.82,
+          "布林中轨": -2.82
+        }
+      },
+      "quant_signal": {
+        "signal": "买入",
+        "score": 2,
+        "reasons": "RSI偏低(33.8)，MACD死叉，触及布林下轨"
+      },
+      "ai_decision": {
+        "ai_signal": "分批买入",
+        "ai_score": 1,
+        "confidence": 0.65,
+        "risk_level": 3,
+        "signal_consistency": "偏空",
+        "trend_strength": "温和下跌",
+        "key_factors": [
+          "触及布林下轨进入技术性超卖区间",
+          "MACD死叉且短期均线跌破中长期均线",
+          "当前处于历史最大回撤阶段且尚未恢复"
+        ],
+        "catalyst": "RSI跌破30进入极度超卖区或价格在布林下轨获得放量支撑可能触发超跌反弹。",
+        "short_term_view": "短期处于超卖状态，存在技术性反弹需求，但均线压力明显，反弹目标位在MA5（5.27）附近。若跌破当前布林下轨，可能进一步下探。",
+        "medium_term_view": "中期需观察MACD金叉及均线多头排列的重新形成，目前趋势尚未扭转，反弹后可能继续震荡筑底。",
+        "risk_warning": "当前处于最大回撤阶段且夏普比率极低，若海外宏观风险加剧，跌破布林下轨可能引发波动率进一步飙升的下行风险。",
+        "entry_timing": "逢低至布林下轨且RSI逼近30时分批建仓，或等待右侧突破MA5后确认反弹再入场。"
+      },
+      "position": {
+        "fund_code": "006075",
+        "fund_name": "博时标普500",
+        "signal": "买入",
+        "kelly_fraction": 0.05,
+        "suggested_amount": 5000.0,
+        "suggested_shares": 967.36,
+        "per_tranche_amount": 5000.0,
+        "tranches": 1,
+        "stop_losses": [
+          {
+            "label": "技术止损（主）",
+            "nav": 5.0136,
+            "pct_from_current": -3.0,
+            "loss_amount": 150.0,
+            "trigger_reason": "跌破 ATR(14)×2.5 止损位，果断离场"
+          },
+          {
+            "label": "心理止损（次）",
+            "nav": 4.9361,
+            "pct_from_current": -4.5,
+            "loss_amount": 225.0,
+            "trigger_reason": "若主止损被穿且反弹无力，执行此位全清"
+          },
+          {
+            "label": "熔断保本线",
+            "nav": 4.6518,
+            "pct_from_current": -10.0,
+            "loss_amount": 500.0,
+            "trigger_reason": "触及组合最大回撤熔断线，强制清仓"
+          }
+        ],
+        "take_profits": [
+          {
+            "label": "第1档止盈（0.5R）",
+            "nav": 5.2462,
+            "pct_from_current": 1.5,
+            "profit_amount": 75.0,
+            "action": "减仓 1/3"
+          },
+          {
+            "label": "第2档止盈（1.0R）",
+            "nav": 5.3238,
+            "pct_from_current": 3.0,
+            "profit_amount": 150.0,
+            "action": "减仓 1/2"
+          },
+          {
+            "label": "第3档止盈（1.5R）",
+            "nav": 5.4013,
+            "pct_from_current": 4.5,
+            "profit_amount": 225.0,
+            "action": "全部止盈"
+          }
+        ],
+        "max_loss_amount": 150.0,
+        "risk_reward_ratio": 1.0,
+        "var_95": 70.21,
+        "expected_annual_return": -44.11,
+        "fuse_triggered": false,
+        "fuse_reason": "",
+        "advice_text": "一次性建仓 5,000 元（Kelly=5.0%），止损 5.0136，第一目标 5.2462",
+        "execution_plan": "【一次性建仓计划】\n  买入金额：5,000 元（约967.4份）\n  硬止损价：5.0136（-3.0%，亏损上限 150 元）\n  目标1（第1档止盈（0.5R））：5.2462 → 减仓 1/3\n  目标2（第2档止盈（1.0R））：5.3238 → 减仓 1/2\n  目标3（第3档止盈（1.5R））：5.4013 → 全部止盈\n  日度VaR(95%)：70 元"
+      },
+      "alerts": [
+        [
+          "ok",
+          "暂无风险预警"
+        ]
+      ]
+    },
+    {
+      "code": "160213",
+      "name": "国泰纳斯达克100",
+      "type": "QDII",
+      "latest_nav": 4.337,
+      "latest_date": "2026-06-10",
+      "realtime": {
+        "gsz": 4.4726,
+        "gszzl": 3.13,
+        "gztime": "2026-06-12 04:00",
+        "is_trading": false
+      },
+      "returns": {
+        "1w": -6.85,
+        "1m": null,
+        "3m": null,
+        "6m": null
+      },
+      "indicators": {
+        "rsi": 38.7,
+        "macd": "死叉",
+        "macd_dif": -0.016795,
+        "macd_dea": 0.007312,
+        "macd_hist": -0.048213,
+        "boll_pos": "中轨下方",
+        "boll_bw": 8.51,
+        "ma_trend": "均线交叉",
+        "ma5": 4.4584,
+        "ma20": 4.5229,
+        "ma60": 4.5229
+      },
+      "risk": {
+        "max_drawdown": -7.13,
+        "current_drawdown": -7.13,
+        "volatility": 23.94,
+        "sharpe": -2.34,
+        "momentum": 50
+      },
+      "pullback": {
+        "score": 0.0,
+        "summary": "近期回踩MA20（06/08），待确认",
+        "near_ma": [],
+        "deviation": {
+          "MA5": -2.72,
+          "MA20": -4.11,
+          "MA60": -4.11,
+          "布林中轨": -4.11
+        }
+      },
+      "quant_signal": {
+        "signal": "持有",
+        "score": 0,
+        "reasons": "RSI偏低(38.7)，MACD死叉"
+      },
+      "ai_decision": {
+        "ai_signal": "减持",
+        "ai_score": -2,
+        "confidence": 0.75,
+        "risk_level": 4,
+        "signal_consistency": "多空一致",
+        "trend_strength": "温和下跌",
+        "key_factors": [
+          "均线与MACD死叉共振偏空",
+          "RSI接近超卖区酝酿技术性反弹",
+          "布林带扩张且跌破中轨波动加剧"
+        ],
+        "catalyst": "若RSI跌破30进入极端超卖区，或净值放量反弹收复MA20，可能触发超跌反弹信号。",
+        "short_term_view": "未来1-4周可能依托超卖动能展开技术性反弹，但上方MA20(4.52)构成强阻力，短期目标位在4.45-4.50附近。",
+        "medium_term_view": "中期趋势仍受MACD死叉与均线空头压制，需观察布林带带宽收缩及均线重新多头排列的信号。",
+        "risk_warning": "海外QDII受宏观政策与汇率波动双重冲击，当前处于历史最大回撤且夏普比率极低，下行波动风险未充分释放。",
+        "entry_timing": "等待RSI进入30以下极端超卖区逢低布局，或右侧确认净值放量突破MA20(4.52)后跟进。"
+      },
+      "position": {
+        "fund_code": "160213",
+        "fund_name": "国泰纳斯达克100",
+        "signal": "持有",
+        "kelly_fraction": 0.0,
+        "suggested_amount": 0.0,
+        "suggested_shares": 0.0,
+        "per_tranche_amount": 0.0,
+        "tranches": 1,
+        "stop_losses": [
+          {
+            "label": "技术止损（主）",
+            "nav": 4.2069,
+            "pct_from_current": -3.0,
+            "loss_amount": 0.0,
+            "trigger_reason": "跌破 ATR(14)×2.5 止损位，果断离场"
+          },
+          {
+            "label": "心理止损（次）",
+            "nav": 4.1418,
+            "pct_from_current": -4.5,
+            "loss_amount": 0.0,
+            "trigger_reason": "若主止损被穿且反弹无力，执行此位全清"
+          },
+          {
+            "label": "熔断保本线",
+            "nav": 3.9033,
+            "pct_from_current": -10.0,
+            "loss_amount": 0.0,
+            "trigger_reason": "触及组合最大回撤熔断线，强制清仓"
+          }
+        ],
+        "take_profits": [
+          {
+            "label": "第1档止盈（0.5R）",
+            "nav": 4.4021,
+            "pct_from_current": 1.5,
+            "profit_amount": 0.0,
+            "action": "减仓 1/3"
+          },
+          {
+            "label": "第2档止盈（1.0R）",
+            "nav": 4.4671,
+            "pct_from_current": 3.0,
+            "profit_amount": 0.0,
+            "action": "减仓 1/2"
+          },
+          {
+            "label": "第3档止盈（1.5R）",
+            "nav": 4.5322,
+            "pct_from_current": 4.5,
+            "profit_amount": 0.0,
+            "action": "全部止盈"
+          }
+        ],
+        "max_loss_amount": 0.0,
+        "risk_reward_ratio": 1.0,
+        "var_95": 0.0,
+        "expected_annual_return": -53.52,
+        "fuse_triggered": false,
+        "fuse_reason": "",
+        "advice_text": "维持现有持仓，移动止损至 4.2069，关注 4.4021 止盈",
+        "execution_plan": "【持仓管理】\n  不新增仓位，定期复查（建议每周）\n  上移止损至：4.2069（保护既有利润）\n  止盈观察位：4.4021（+1.5%）\n  若突破 4.4671 可考虑适量减持"
+      },
+      "alerts": [
+        [
+          "info",
+          "偏股/股票型建议设置 -8% 止损线"
+        ]
+      ]
+    },
+    {
+      "code": "110017",
+      "name": "易方达增强回报债券",
+      "type": "债券型",
+      "latest_nav": 1.391,
+      "latest_date": "2026-06-11",
+      "realtime": {
+        "gsz": 1.3932,
+        "gszzl": 0.15,
+        "gztime": "2026-06-12 15:00",
+        "is_trading": true
+      },
+      "returns": {
+        "1w": -0.43,
+        "1m": null,
+        "3m": null,
+        "6m": null
+      },
+      "indicators": {
+        "rsi": 47.1,
+        "macd": "死叉",
+        "macd_dif": -0.000126,
+        "macd_dea": 0.000407,
+        "macd_hist": -0.001067,
+        "boll_pos": "中轨下方",
+        "boll_bw": 0.68,
+        "ma_trend": "均线交叉",
+        "ma5": 1.3936,
+        "ma20": 1.3947,
+        "ma60": 1.3947
+      },
+      "risk": {
+        "max_drawdown": -0.57,
+        "current_drawdown": -0.57,
+        "volatility": 1.71,
+        "sharpe": -3.13,
+        "momentum": 50
+      },
+      "pullback": {
+        "score": 2.0,
+        "summary": "近期回踩MA5（06/10），待确认",
+        "near_ma": [
+          "MA5",
+          "MA20",
+          "MA60",
+          "布林中轨"
+        ],
+        "deviation": {
+          "MA5": -0.19,
+          "MA20": -0.27,
+          "MA60": -0.27,
+          "布林中轨": -0.27
+        }
+      },
+      "quant_signal": {
+        "signal": "持有",
+        "score": 0,
+        "reasons": "MACD死叉，回踩支撑(得分2.0)"
+      },
+      "ai_decision": {
+        "ai_signal": "观察",
+        "ai_score": 0,
+        "confidence": 0.65,
+        "risk_level": 2,
+        "signal_consistency": "偏空",
+        "trend_strength": "横盘整理",
+        "key_factors": [
+          "均线高度粘合且MACD微幅死叉，短期方向选择偏空",
+          "布林带极度收敛（带宽0.68%），波动率处于极低水平蓄势变盘",
+          "当前正处于历史最大回撤-0.57%且尚未恢复，支撑力度极弱"
+        ],
+        "catalyst": "布林带极度收敛后若放量突破中轨并伴随MACD金叉，将确认短期反弹趋势。",
+        "short_term_view": "短期净值在1.388-1.394区间极窄幅震荡收敛，今日微涨0.15%有企稳迹象，但需有效突破并站稳布林中轨1.39方能确认反弹目标位1.395。",
+        "medium_term_view": "中期债市底仓配置逻辑未变，但需等待短期技术面死叉与回撤压力充分释放后，均线重新多头发散。",
+        "risk_warning": "夏普比率极低（-3.13）显示近期风险调整收益极差，若净值跌破布林下轨可能引发债市微观流动性冲击导致的超预期回撤。",
+        "entry_timing": "等待MACD金叉确认或净值回踩布林下轨企稳后分批布局"
+      },
+      "position": {
+        "fund_code": "110017",
+        "fund_name": "易方达增强回报债券",
+        "signal": "持有",
+        "kelly_fraction": 0.0,
+        "suggested_amount": 0.0,
+        "suggested_shares": 0.0,
+        "per_tranche_amount": 0.0,
+        "tranches": 1,
+        "stop_losses": [
+          {
+            "label": "技术止损（主）",
+            "nav": 1.3493,
+            "pct_from_current": -3.0,
+            "loss_amount": 0.0,
+            "trigger_reason": "跌破 ATR(14)×2.5 止损位，果断离场"
+          },
+          {
+            "label": "心理止损（次）",
+            "nav": 1.3284,
+            "pct_from_current": -4.5,
+            "loss_amount": 0.0,
+            "trigger_reason": "若主止损被穿且反弹无力，执行此位全清"
+          },
+          {
+            "label": "熔断保本线",
+            "nav": 1.2519,
+            "pct_from_current": -10.0,
+            "loss_amount": 0.0,
+            "trigger_reason": "触及组合最大回撤熔断线，强制清仓"
+          }
+        ],
+        "take_profits": [
+          {
+            "label": "第1档止盈（0.5R）",
+            "nav": 1.4119,
+            "pct_from_current": 1.5,
+            "profit_amount": 0.0,
+            "action": "减仓 1/3"
+          },
+          {
+            "label": "第2档止盈（1.0R）",
+            "nav": 1.4327,
+            "pct_from_current": 3.0,
+            "profit_amount": 0.0,
+            "action": "减仓 1/2"
+          },
+          {
+            "label": "第3档止盈（1.5R）",
+            "nav": 1.4536,
+            "pct_from_current": 4.5,
+            "profit_amount": 0.0,
+            "action": "全部止盈"
+          }
+        ],
+        "max_loss_amount": 0.0,
+        "risk_reward_ratio": 1.0,
+        "var_95": 0.0,
+        "expected_annual_return": -2.85,
+        "fuse_triggered": false,
+        "fuse_reason": "",
+        "advice_text": "维持现有持仓，移动止损至 1.3493，关注 1.4119 止盈",
+        "execution_plan": "【持仓管理】\n  不新增仓位，定期复查（建议每周）\n  上移止损至：1.3493（保护既有利润）\n  止盈观察位：1.4119（+1.5%）\n  若突破 1.4327 可考虑适量减持"
+      },
+      "alerts": [
+        [
+          "caution",
+          "⚡ 当前贴近 MA5/MA20/MA60/布林中轨，关注入场机会"
+        ]
+      ]
+    },
+    {
+      "code": "002963",
+      "name": "易方达黄金ETF",
+      "type": "黄金",
+      "latest_nav": 2.8518,
+      "latest_date": "2026-06-11",
+      "realtime": {
+        "gsz": 2.8877,
+        "gszzl": 1.26,
+        "gztime": "2026-06-12 15:24",
+        "is_trading": false
+      },
+      "returns": {
+        "1w": -8.1,
+        "1m": null,
+        "3m": null,
+        "6m": null
+      },
+      "indicators": {
+        "rsi": 22.0,
+        "macd": "死叉",
+        "macd_dif": -0.06376,
+        "macd_dea": -0.037553,
+        "macd_hist": -0.052414,
+        "boll_pos": "下轨（超卖）",
+        "boll_bw": 11.97,
+        "ma_trend": "均线交叉",
+        "ma5": 2.9751,
+        "ma20": 3.1022,
+        "ma60": 3.1022
+      },
+      "risk": {
+        "max_drawdown": -11.06,
+        "current_drawdown": -11.06,
+        "volatility": 22.34,
+        "sharpe": -6.94,
+        "momentum": 50
+      },
+      "pullback": {
+        "score": 0.0,
+        "summary": "近期回踩MA5（06/05），待确认",
+        "near_ma": [],
+        "deviation": {
+          "MA5": -4.15,
+          "MA20": -8.07,
+          "MA60": -8.07,
+          "布林中轨": -8.07
+        }
+      },
+      "quant_signal": {
+        "signal": "买入",
+        "score": 3,
+        "reasons": "RSI超卖(22.0)，MACD死叉，触及布林下轨"
+      },
+      "ai_decision": {
+        "ai_signal": "分批买入",
+        "ai_score": 1,
+        "confidence": 0.45,
+        "risk_level": 4,
+        "signal_consistency": "分歧",
+        "trend_strength": "加速下跌",
+        "key_factors": [
+          "RSI(14)降至22进入极度超卖区间",
+          "净值偏离MA20达-8.07%趋势严重破位",
+          "布林带触及下轨且带宽扩张显示波动加剧"
+        ],
+        "catalyst": "地缘政治风险升温或美元短线回落可能触发超卖修复反弹。",
+        "short_term_view": "短期处于极度超卖状态，存在技术性修复需求，但均线空头压制明显，反弹目标位初步看至MA5(2.98)附近。",
+        "medium_term_view": "中期趋势已遭破坏，若无法快速收复MA20，则大概率延续弱势震荡或进一步探底。",
+        "risk_warning": "当前正处于历史最大回撤且无恢复迹象，趋势性下跌中超卖可长期维持，盲目抄底易遭遇波动率杀伤。",
+        "entry_timing": "逢低至布林下轨且RSI跌破20时分批左侧布局，或等待右侧突破MA5后确认反转再入场。"
+      },
+      "position": {
+        "fund_code": "002963",
+        "fund_name": "易方达黄金ETF",
+        "signal": "卖出",
+        "kelly_fraction": 0.0,
+        "suggested_amount": 0.0,
+        "suggested_shares": 0.0,
+        "per_tranche_amount": 0.0,
+        "tranches": 0,
+        "stop_losses": [],
+        "take_profits": [],
+        "max_loss_amount": 0.0,
+        "risk_reward_ratio": 0.0,
+        "var_95": 0.0,
+        "expected_annual_return": 0.0,
+        "fuse_triggered": true,
+        "fuse_reason": "当前回撤 -11.06% 已触及熔断线 -10.0%，强制止损",
+        "advice_text": "⚠️ 熔断触发：当前回撤 -11.06% 已触及熔断线 -10.0%，强制止损",
+        "execution_plan": "立即执行全额止损出场，不得犹豫"
+      },
+      "alerts": [
+        [
+          "danger",
+          "当前回撤 -11.06%，超 -10% 警戒"
+        ]
+      ]
+    },
+    {
+      "code": "012922",
+      "name": "易方达全球成长精选混合",
+      "type": "QDII",
+      "latest_nav": 4.2339,
+      "latest_date": "2026-06-10",
+      "realtime": {
+        "gsz": 4.2704,
+        "gszzl": 0.86,
+        "gztime": "2026-06-12 04:00",
+        "is_trading": false
+      },
+      "returns": {
+        "1w": -8.11,
+        "1m": null,
+        "3m": null,
+        "6m": null
+      },
+      "indicators": {
+        "rsi": 59.4,
+        "macd": "死叉",
+        "macd_dif": 0.090561,
+        "macd_dea": 0.094728,
+        "macd_hist": -0.008334,
+        "boll_pos": "中轨上方",
+        "boll_bw": 21.9,
+        "ma_trend": "均线交叉",
+        "ma5": 4.3357,
+        "ma20": 4.2047,
+        "ma60": 4.2047
+      },
+      "risk": {
+        "max_drawdown": -8.11,
+        "current_drawdown": -8.11,
+        "volatility": 43.14,
+        "sharpe": 1.89,
+        "momentum": 50
+      },
+      "pullback": {
+        "score": 6.5,
+        "summary": "近期回踩MA20（06/05）已确认反弹↑",
+        "near_ma": [
+          "MA20",
+          "MA60",
+          "布林中轨"
+        ],
+        "deviation": {
+          "MA5": -2.35,
+          "MA20": 0.69,
+          "MA60": 0.69,
+          "布林中轨": 0.69
+        }
+      },
+      "quant_signal": {
+        "signal": "分批买入",
+        "score": 1,
+        "reasons": "MACD死叉，强回踩买点(得分6.5)，近期回踩MA20（06/05）已确认反弹↑"
+      },
+      "ai_decision": {
+        "ai_signal": "分批买入",
+        "ai_score": 1,
+        "confidence": 0.55,
+        "risk_level": 5,
+        "signal_consistency": "分歧",
+        "trend_strength": "横盘整理",
+        "key_factors": [
+          "短期急跌8.11%后回踩MA20获支撑反弹",
+          "MACD微弱死叉显示短期上攻动能衰减",
+          "布林带宽扩张且年化波动率超43%提示极端风险"
+        ],
+        "catalyst": "若净值放量突破短期均线MA5(4.34)并化解MACD死叉，将确认反弹趋势强化多头信号。",
+        "short_term_view": "未来1-4周预计在MA20(4.20)至MA5(4.34)区间震荡修复，短期目标位为MA5附近4.34，需观察能否收复短期均线。",
+        "medium_term_view": "中期若MACD死叉化解并金叉，配合高夏普比率，有望重回上行趋势，但需警惕海外市场高波动扰动。",
+        "risk_warning": "年化波动率高达43.14%且布林带宽扩张，极易出现极端回撤，海外宏观政策不确定性是最大风险。",
+        "entry_timing": "逢低回踩MA20(4.20)及布林中轨附近分批布局，跌破MA60需严格止损。"
+      },
+      "position": {
+        "fund_code": "012922",
+        "fund_name": "易方达全球成长精选混合",
+        "signal": "分批买入",
+        "kelly_fraction": 0.1115,
+        "suggested_amount": 11149.67,
+        "suggested_shares": 2633.43,
+        "per_tranche_amount": 3716.56,
+        "tranches": 3,
+        "stop_losses": [
+          {
+            "label": "技术止损（主）",
+            "nav": 3.9849,
+            "pct_from_current": -5.88,
+            "loss_amount": 655.72,
+            "trigger_reason": "跌破 ATR(14)×2.5 止损位，果断离场"
+          },
+          {
+            "label": "心理止损（次）",
+            "nav": 3.8604,
+            "pct_from_current": -8.82,
+            "loss_amount": 983.59,
+            "trigger_reason": "若主止损被穿且反弹无力，执行此位全清"
+          },
+          {
+            "label": "熔断保本线",
+            "nav": 3.8105,
+            "pct_from_current": -10.0,
+            "loss_amount": 1114.97,
+            "trigger_reason": "触及组合最大回撤熔断线，强制清仓"
+          }
+        ],
+        "take_profits": [
+          {
+            "label": "第1档止盈（0.5R）",
+            "nav": 4.4339,
+            "pct_from_current": 4.72,
+            "profit_amount": 526.71,
+            "action": "减仓 1/3"
+          },
+          {
+            "label": "第2档止盈（1.0R）",
+            "nav": 4.6339,
+            "pct_from_current": 9.45,
+            "profit_amount": 1053.42,
+            "action": "减仓 1/2"
+          },
+          {
+            "label": "第3档止盈（1.5R）",
+            "nav": 4.8339,
+            "pct_from_current": 14.17,
+            "profit_amount": 1580.13,
+            "action": "全部止盈"
+          }
+        ],
+        "max_loss_amount": 655.72,
+        "risk_reward_ratio": 1.61,
+        "var_95": 498.43,
+        "expected_annual_return": 84.03,
+        "fuse_triggered": false,
+        "fuse_reason": "",
+        "advice_text": "分 3 批建仓，每批 3,717 元，总仓位 11,150 元（11.1%），止损 3.9849（-5.88%）",
+        "execution_plan": "【分批建仓计划】\n  第1批：立即买入 3,717 元（约877.8份）\n  第2批：下跌 2.9% 或触及 MA5 后买入\n  第3批：下跌 5.9% 或放量确认企稳后买入\n  止损触发：任一批建仓后跌破 3.9849，全部止损\n  止盈计划：第1档4.4339(4.72%)减仓1/3，第2档4.6339(9.45%)减仓1/2，第3档4.8339(14.17%)全部止盈"
+      },
+      "alerts": [
+        [
+          "warning",
+          "年化波动率 43.14%，风险偏高"
+        ],
+        [
+          "info",
+          "偏股/股票型建议设置 -8% 止损线"
+        ],
+        [
+          "info",
+          "✨ 回踩确认: 近期回踩MA20（06/05）已确认反弹↑"
+        ]
+      ]
+    }
+  ],
+  "portfolio": {
+    "summary": {
+      "total_invest": 25149.67,
+      "cash_reserved": 74850.33,
+      "invest_ratio_pct": 25.1,
+      "portfolio_var_95_daily": 938.95,
+      "portfolio_max_loss": 1226.62,
+      "max_loss_ratio_pct": 1.23,
+      "portfolio_exp_annual_ret": null,
+      "fund_count": 4
+    },
+    "avg_correlation": 0.2,
+    "correlation_warning": "✅✅ 组合平均相关性 0.2（<0.30），分散化良好",
+    "concentration_warning": "⚠️ 高相关基金对（r>0.85）：006075/160213（0.93），建议减少其中一只",
+    "type_distribution": {
+      "QDII": 4,
+      "股票型-行业指数": 1,
+      "混合型偏股": 2,
+      "债券型": 1,
+      "黄金": 1
+    },
+    "high_corr_pairs": [
+      "006075/160213（0.93）"
+    ],
+    "correlation_matrix": {
+      "008706": {
+        "008706": 1.0,
+        "025857": -0.287,
+        "025209": -0.13,
+        "016874": -0.29,
+        "006075": 0.008,
+        "160213": 0.064,
+        "110017": -0.011,
+        "002963": 0.019,
+        "012922": -0.072
+      },
+      "025857": {
+        "008706": -0.287,
+        "025857": 1.0,
+        "025209": 0.694,
+        "016874": 0.831,
+        "006075": 0.14,
+        "160213": 0.005,
+        "110017": 0.162,
+        "002963": 0.17,
+        "012922": 0.361
+      },
+      "025209": {
+        "008706": -0.13,
+        "025857": 0.694,
+        "025209": 1.0,
+        "016874": 0.714,
+        "006075": 0.308,
+        "160213": 0.135,
+        "110017": -0.282,
+        "002963": 0.084,
+        "012922": 0.489
+      },
+      "016874": {
+        "008706": -0.29,
+        "025857": 0.831,
+        "025209": 0.714,
+        "016874": 1.0,
+        "006075": 0.17,
+        "160213": 0.06,
+        "110017": -0.108,
+        "002963": 0.117,
+        "012922": 0.479
+      },
+      "006075": {
+        "008706": 0.008,
+        "025857": 0.14,
+        "025209": 0.308,
+        "016874": 0.17,
+        "006075": 1.0,
+        "160213": 0.931,
+        "110017": 0.16,
+        "002963": 0.068,
+        "012922": 0.72
+      },
+      "160213": {
+        "008706": 0.064,
+        "025857": 0.005,
+        "025209": 0.135,
+        "016874": 0.06,
+        "006075": 0.931,
+        "160213": 1.0,
+        "110017": 0.279,
+        "002963": -0.107,
+        "012922": 0.757
+      },
+      "110017": {
+        "008706": -0.011,
+        "025857": 0.162,
+        "025209": -0.282,
+        "016874": -0.108,
+        "006075": 0.16,
+        "160213": 0.279,
+        "110017": 1.0,
+        "002963": 0.351,
+        "012922": 0.15
+      },
+      "002963": {
+        "008706": 0.019,
+        "025857": 0.17,
+        "025209": 0.084,
+        "016874": 0.117,
+        "006075": 0.068,
+        "160213": -0.107,
+        "110017": 0.351,
+        "002963": 1.0,
+        "012922": 0.064
+      },
+      "012922": {
+        "008706": -0.072,
+        "025857": 0.361,
+        "025209": 0.489,
+        "016874": 0.479,
+        "006075": 0.72,
+        "160213": 0.757,
+        "110017": 0.15,
+        "002963": 0.064,
+        "012922": 1.0
+      }
+    }
+  }
+}

@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>基金量化分析平台</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+  :root {
+    --bg-primary: #0a0e17;
+    --bg-secondary: #111827;
+    --bg-card: #1a2332;
+    --bg-card-hover: #1f2b3d;
+    --border: #2a3a4e;
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --green: #10b981;
+    --green-bg: rgba(16,185,129,0.1);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.1);
+    --yellow: #f59e0b;
+    --yellow-bg: rgba(245,158,11,0.1);
+    --purple: #8b5cf6;
+    --cyan: #06b6d4;
+    --orange: #f97316;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+
+  /* ============ Login Overlay ============ */
+  .login-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at center, #0f172a 0%, #0a0e17 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    transition: opacity 0.4s;
+  }
+  .login-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .login-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px 36px;
+    width: 400px;
+    max-width: 90vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .login-card h2 {
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .login-card .login-subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+  .login-card .form-group {
+    margin-bottom: 16px;
+  }
+  .login-card .form-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .login-card input {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 15px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .login-card input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+  }
+  .login-card .phone-row {
+    display: flex;
+    gap: 12px;
+  }
+  .login-card .phone-row input {
+    flex: 1;
+  }
+  .btn-code {
+    padding: 12px 16px;
+    border: 1px solid var(--accent);
+    background: rgba(59,130,246,0.1);
+    color: var(--accent);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    min-width: 110px;
+  }
+  .btn-code:hover { background: rgba(59,130,246,0.2); }
+  .btn-code:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-login {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .btn-login:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(59,130,246,0.3);
+  }
+  .btn-login:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  .login-error {
+    color: var(--red);
+    font-size: 13px;
+    text-align: center;
+    margin-top: 8px;
+    min-height: 20px;
+  }
+  .login-hint {
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
+    margin-top: 12px;
+    padding: 8px;
+    background: var(--bg-primary);
+    border-radius: 6px;
+  }
+
+  /* ============ Header ============ */
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header .subtitle {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .header-right .user-tag {
+    background: rgba(59,130,246,0.15);
+    color: var(--text-secondary);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .header-right .btn-logout {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .header-right .btn-logout:hover {
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .header-right .btn-history {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .header-right .btn-history:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  /* ============ Main Layout ============ */
+  .main {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 72px);
+  }
+
+  /* Left Panel */
+  .left-panel {
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    padding: 24px;
+    overflow-y: auto;
+    max-height: calc(100vh - 72px);
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::before {
+    content: '';
+    width: 3px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 14px;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+  }
+  .form-group input::placeholder {
+    color: var(--text-muted);
+  }
+  .form-group select option {
+    background: var(--bg-card);
+    color: var(--text-primary);
+  }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-add {
+    background: transparent;
+    border: 1px dashed var(--border);
+    color: var(--text-secondary);
+  }
+  .btn-add:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(59,130,246,0.05);
+  }
+  .btn-danger {
+    background: transparent;
+    color: var(--red);
+    font-size: 13px;
+    padding: 8px;
+    border: 1px solid var(--red);
+    opacity: 0.7;
+  }
+  .btn-danger:hover { opacity: 1; background: var(--red-bg); }
+
+  .btn-analyze {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: white;
+    font-size: 15px;
+    padding: 13px;
+    margin-top: 8px;
+  }
+  .btn-analyze:hover {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(59,130,246,0.3);
+  }
+  .btn-analyze:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* Fund List */
+  .fund-list {
+    margin-top: 16px;
+  }
+  .fund-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    transition: background 0.2s;
+  }
+  .fund-item:hover { background: var(--bg-card-hover); }
+  .fund-item .fund-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .fund-item .fund-code {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent);
+  }
+  .fund-item .fund-detail {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .fund-item .remove-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+  .fund-item .remove-btn:hover {
+    color: var(--red);
+    background: var(--red-bg);
+  }
+
+  /* Settings */
+  .settings-section {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Right Panel */
+  .right-panel {
+    padding: 24px 32px;
+    overflow-y: auto;
+    max-height: calc(100vh - 72px);
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 60vh;
+    color: var(--text-muted);
+  }
+  .empty-state .icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+    opacity: 0.3;
+  }
+  .empty-state p {
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+  .empty-state .hint {
+    font-size: 13px;
+    opacity: 0.6;
+  }
+
+  /* Result Cards */
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .result-header h2 {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .result-time {
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .fund-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s;
+  }
+  .fund-card:hover { border-color: var(--accent); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .card-header .fund-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .card-header .fund-name {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .card-header .fund-code-tag {
+    background: rgba(59,130,246,0.15);
+    color: var(--accent);
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .card-header .fund-type-tag {
+    background: rgba(139,92,246,0.15);
+    color: var(--purple);
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .signal-badge {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .signal-buy { background: var(--green-bg); color: var(--green); }
+  .signal-buy-part { background: rgba(6,182,212,0.1); color: var(--cyan); }
+  .signal-hold { background: var(--yellow-bg); color: var(--yellow); }
+  .signal-watch { background: rgba(100,116,139,0.15); color: var(--text-secondary); }
+  .signal-reduce { background: var(--red-bg); color: var(--orange); }
+  .signal-sell { background: var(--red-bg); color: var(--red); }
+
+  /* Grid layouts */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .metric-box {
+    background: var(--bg-primary);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+  }
+  .metric-box .label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .metric-box .value {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .metric-box .sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .up { color: var(--green); }
+  .down { color: var(--red); }
+  .neutral { color: var(--yellow); }
+
+  /* Section within card */
+  .card-section {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .card-section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Position table */
+  .pos-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .pos-table th {
+    text-align: left;
+    color: var(--text-muted);
+    font-weight: 500;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .pos-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(42,58,78,0.5);
+    color: var(--text-primary);
+  }
+  .pos-table tr:hover td { background: rgba(59,130,246,0.03); }
+
+  /* Stop loss / take profit */
+  .sl-tp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .sl-tp-box {
+    background: var(--bg-primary);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .sl-tp-box h4 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sl-item, .tp-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(42,58,78,0.3);
+  }
+  .sl-item:last-child, .tp-item:last-child { border-bottom: none; }
+
+  /* Alert items */
+  .alert-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .alert-danger { background: var(--red-bg); color: var(--red); }
+  .alert-warning { background: var(--yellow-bg); color: var(--yellow); }
+  .alert-caution { background: rgba(249,115,22,0.1); color: var(--orange); }
+  .alert-info { background: rgba(59,130,246,0.1); color: var(--accent); }
+  .alert-ok { background: var(--green-bg); color: var(--green); }
+
+  /* Chart container */
+  .chart-container {
+    position: relative;
+    height: 350px;
+    margin: 16px 0;
+  }
+  .chart-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .chart-box {
+    background: var(--bg-primary);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .chart-box h4 {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+  .chart-box canvas {
+    max-height: 220px;
+  }
+
+  /* AI decision box */
+  .ai-box {
+    background: linear-gradient(135deg, rgba(139,92,246,0.08), rgba(59,130,246,0.08));
+    border: 1px solid rgba(139,92,246,0.2);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .ai-box h4 {
+    color: var(--purple);
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .ai-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .ai-item {
+    font-size: 13px;
+  }
+  .ai-item .ai-label { color: var(--text-muted); }
+  .ai-item .ai-value { color: var(--text-primary); font-weight: 500; }
+
+  /* Portfolio summary */
+  .portfolio-card {
+    background: linear-gradient(135deg, rgba(6,182,212,0.08), rgba(16,185,129,0.08));
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .portfolio-metric {
+    text-align: center;
+  }
+  .portfolio-metric .value {
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .portfolio-metric .label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* User position analysis */
+  .user-pos-box {
+    background: rgba(59,130,246,0.06);
+    border: 1px solid rgba(59,130,246,0.15);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+
+  /* Loading */
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10,14,23,0.8);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .loading-overlay.active { display: flex; }
+  .spinner {
+    width: 48px; height: 48px;
+    border: 4px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text {
+    margin-top: 16px;
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+
+  /* ============ History Panel ============ */
+  .history-panel {
+    display: none;
+    position: fixed;
+    top: 0; right: 0;
+    width: 420px;
+    max-width: 90vw;
+    height: 100vh;
+    background: var(--bg-secondary);
+    border-left: 1px solid var(--border);
+    z-index: 1500;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: -4px 0 20px rgba(0,0,0,0.3);
+  }
+  .history-panel.open { display: block; }
+  .history-panel h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .history-panel .close-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+  }
+  .history-panel .close-btn:hover { color: var(--red); background: var(--red-bg); }
+  .history-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .history-item:hover { border-color: var(--accent); background: var(--bg-card-hover); }
+  .history-item .hi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .history-item .hi-code {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 14px;
+  }
+  .history-item .hi-name {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-left: 8px;
+  }
+  .history-item .hi-time {
+    color: var(--text-muted);
+    font-size: 11px;
+  }
+  .history-item .hi-metrics {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .history-item .hi-metrics span {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .history-empty {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 40px 20px;
+    font-size: 14px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3000;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    animation: slideDown 0.3s ease;
+    pointer-events: none;
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+  .toast-success { background: var(--green); color: white; }
+  .toast-error { background: var(--red); color: white; }
+  .toast-info { background: var(--accent); color: white; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .left-panel { max-height: none; border-right: none; border-bottom: 1px solid var(--border); }
+    .right-panel { max-height: none; }
+    .chart-row { grid-template-columns: 1fr; }
+    .sl-tp-grid { grid-template-columns: 1fr; }
+    .history-panel { width: 100vw; max-width: 100vw; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ Login Overlay ============ -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <h2>📊 基金量化分析平台</h2>
+    <div class="login-subtitle" id="loginSubtitle">账号密码登录</div>
+
+    <div class="form-group">
+      <label>账号</label>
+      <input type="text" id="loginUsername" placeholder="请输入账号（3-20位）" maxlength="20" autocomplete="username">
+    </div>
+
+    <!-- 登录/注册模式：密码 -->
+    <div class="form-group" id="groupPassword">
+      <label>密码</label>
+      <input type="password" id="loginPassword" placeholder="请输入密码（至少6位）" autocomplete="current-password">
+    </div>
+
+    <!-- 重置模式：重置密钥 + 新密码 -->
+    <div id="groupReset" style="display:none">
+      <div class="form-group">
+        <label>重置密钥</label>
+        <input type="password" id="resetKey" placeholder="请输入主控重置密钥" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>新密码</label>
+        <input type="password" id="newPassword" placeholder="请设置新密码（至少6位）" autocomplete="new-password">
+      </div>
+    </div>
+
+    <div class="login-error" id="loginError"></div>
+
+    <button class="btn-login" id="btnLogin" onclick="doLogin()">登 录</button>
+
+    <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--text-muted)">
+      <span id="toggleModeText">没有账号？</span>
+      <a href="javascript:void(0)" id="toggleModeLink" onclick="toggleLoginMode()" style="color:var(--accent);text-decoration:none;font-weight:600">去注册</a>
+    </div>
+    <div id="forgotPwdRow" style="text-align:center;margin-top:6px;font-size:12px;display:none">
+      <a href="javascript:void(0)" onclick="enterResetMode()" style="color:var(--text-muted);text-decoration:none">忘记密码？</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Main App (hidden until login) ============ -->
+<div id="appMain" style="display:none">
+
+<div class="header">
+  <div>
+    <h1>📊 基金量化分析平台</h1>
+    <div class="subtitle">技术指标 · AI决策 · 风险管理 · 仓位建议</div>
+  </div>
+  <div class="header-right">
+    <button class="btn-history" onclick="toggleHistory()" title="历史分析记录">📋 历史记录</button>
+    <div class="user-tag" id="userTag">👤 ---</div>
+    <button class="btn-logout" onclick="doLogout()">退出登录</button>
+  </div>
+</div>
+
+<div class="main">
+  <!-- Left Panel -->
+  <div class="left-panel">
+    <div class="section-title">添加基金</div>
+
+    <div class="form-group">
+      <label>基金代码</label>
+      <input type="text" id="fundCode" placeholder="输入6位基金代码，如 008706" maxlength="6">
+    </div>
+    <div class="input-row">
+      <div class="form-group">
+        <label>持仓金额（元）</label>
+        <input type="number" id="fundAmount" placeholder="0 = 未持仓">
+      </div>
+      <div class="form-group">
+        <label>持仓收益（元）</label>
+        <input type="number" id="fundProfit" placeholder="正盈负亏">
+      </div>
+    </div>
+    <button class="btn btn-add" onclick="addFund()">＋ 添加到监控池</button>
+
+    <div class="section-title" style="margin-top:24px">监控池 <span style="font-size:11px;color:var(--text-muted);font-weight:400;text-transform:none">（自动云端保存）</span></div>
+    <div class="fund-list" id="fundList"></div>
+    <button class="btn btn-danger" id="clearBtn" style="display:none; margin-top:8px" onclick="clearAll()">清空监控池</button>
+
+    <div class="settings-section">
+      <div class="section-title">分析设置</div>
+      <div class="form-group">
+        <label>总资金（元）</label>
+        <input type="number" id="totalCapital" value="100000" placeholder="默认10万">
+      </div>
+      <div class="form-group">
+        <label>AI API Key（选填）</label>
+        <input type="password" id="apiKey" placeholder="DashScope / DeepSeek / 智谱 API Key">
+      </div>
+      <div class="form-group">
+        <label>AI 模型</label>
+        <select id="aiModel" onchange="onModelChange()">
+          <option value="deepseek-v4-flash">DeepSeek V4 Flash（快速）</option>
+          <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
+          <option value="qwen3.7-plus">通义千问 3.7 Plus</option>
+          <option value="glm-5.1">智谱 GLM-5.1</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>API 地址</label>
+        <input type="text" id="baseUrl" placeholder="默认阿里云 DashScope（支持全部模型）">
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+          <input type="checkbox" id="autoMatchUrl" onchange="onAutoMatchToggle()" style="width:15px;height:15px;cursor:pointer">
+          <label for="autoMatchUrl" style="font-size:12px;color:var(--text-muted);cursor:pointer;margin:0">
+            🔀 自动匹配模型平台（使用 DeepSeek/智谱直连 Key 时开启）
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-analyze" id="analyzeBtn" onclick="startAnalysis()">🚀 开始量化分析</button>
+    <button class="btn btn-primary" id="exportBtn" style="display:none;margin-top:12px;background:var(--green)" onclick="exportCSV()">📥 导出 CSV 报告</button>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="right-panel" id="rightPanel">
+    <div class="empty-state" id="emptyState">
+      <div class="icon">📈</div>
+      <p>添加基金代码，开始量化分析</p>
+      <div class="hint">支持任意6位基金代码，自动获取名称与类型</div>
+    </div>
+    <div id="results" style="display:none"></div>
+  </div>
+</div>
+
+</div><!-- /appMain -->
+
+<!-- ============ History Panel (slide-in) ============ -->
+<div class="history-panel" id="historyPanel">
+  <h3>
+    📋 历史分析记录
+    <button class="close-btn" onclick="toggleHistory()">✕</button>
+  </h3>
+  <div id="historyList"><div class="history-empty">加载中...</div></div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">正在获取数据并分析...</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  Auth & State
+// ══════════════════════════════════════════════════════════════════
+
+let authToken = localStorage.getItem('fund_app_token') || '';
+let currentUser = null;
+
+// ══════════════════════════════════════════════════════════════════
+//  API helpers
+// ══════════════════════════════════════════════════════════════════
+
+async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (authToken) {
+    headers['Authorization'] = 'Bearer ' + authToken;
+  }
+  const resp = await fetch(path, { ...opts, headers });
+  const data = await resp.json().catch(() => ({}));
+
+  if (resp.status === 401 && data.code === 'TOKEN_EXPIRED') {
+    // Token expired → force re-login
+    authToken = '';
+    localStorage.removeItem('fund_app_token');
+    currentUser = null;
+    showLogin();
+    throw new Error('登录已过期，请重新登录');
+  }
+  if (!resp.ok) {
+    throw new Error(data.error || '请求失败');
+  }
+  return data;
+}
+
+function showToast(msg, type = 'info') {
+  const t = document.createElement('div');
+  t.className = 'toast toast-' + type;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.3s'; }, 2000);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  Login Flow (login / register / reset-password)
+// ══════════════════════════════════════════════════════════════════
+
+let loginMode = 'login'; // 'login' | 'register' | 'reset'
+
+function showLogin() {
+  document.getElementById('loginOverlay').classList.remove('hidden');
+  document.getElementById('appMain').style.display = 'none';
+}
+
+function hideLogin() {
+  document.getElementById('loginOverlay').classList.add('hidden');
+  document.getElementById('appMain').style.display = 'block';
+}
+
+function applyLoginModeUI() {
+  const isReset = loginMode === 'reset';
+  document.getElementById('groupPassword').style.display = isReset ? 'none' : 'block';
+  document.getElementById('groupReset').style.display = isReset ? 'block' : 'none';
+  document.getElementById('forgotPwdRow').style.display = (loginMode === 'login') ? 'block' : 'none';
+  document.getElementById('toggleModeText').style.display = isReset ? 'none' : 'inline';
+  document.getElementById('toggleModeLink').style.display = isReset ? 'none' : 'inline';
+
+  if (loginMode === 'login') {
+    document.getElementById('loginSubtitle').textContent = '账号密码登录';
+    document.getElementById('btnLogin').textContent = '登 录';
+    document.getElementById('toggleModeText').textContent = '没有账号？';
+    document.getElementById('toggleModeLink').textContent = '去注册';
+  } else if (loginMode === 'register') {
+    document.getElementById('loginSubtitle').textContent = '注册新账号';
+    document.getElementById('btnLogin').textContent = '注 册';
+    document.getElementById('toggleModeText').textContent = '已有账号？';
+    document.getElementById('toggleModeLink').textContent = '去登录';
+  } else {
+    document.getElementById('loginSubtitle').textContent = '重置密码';
+    document.getElementById('btnLogin').textContent = '重置密码';
+  }
+  document.getElementById('loginError').textContent = '';
+}
+
+function toggleLoginMode() {
+  loginMode = loginMode === 'login' ? 'register' : 'login';
+  applyLoginModeUI();
+}
+
+function enterResetMode() {
+  loginMode = 'reset';
+  applyLoginModeUI();
+}
+
+async function doLogin() {
+  const username = document.getElementById('loginUsername').value.trim();
+  const errEl = document.getElementById('loginError');
+  const btn = document.getElementById('btnLogin');
+
+  if (!username) {
+    errEl.textContent = '请输入账号';
+    return;
+  }
+
+  // 重置模式
+  if (loginMode === 'reset') {
+    const resetKey = document.getElementById('resetKey').value.trim();
+    const newPassword = document.getElementById('newPassword').value;
+    if (!resetKey || !newPassword) {
+      errEl.textContent = '请输入重置密钥和新密码';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '重置中...';
+    try {
+      const data = await api('/api/auth/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({ username, reset_key: resetKey, new_password: newPassword }),
+      });
+      showToast(data.message || '密码重置成功', 'success');
+      loginMode = 'login';
+      applyLoginModeUI();
+      document.getElementById('resetKey').value = '';
+      document.getElementById('newPassword').value = '';
+      document.getElementById('loginPassword').value = '';
+    } catch (err) {
+      errEl.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '重置密码';
+    }
+    return;
+  }
+
+  const password = document.getElementById('loginPassword').value;
+  if (!password) {
+    errEl.textContent = '请输入密码';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = loginMode === 'login' ? '登录中...' : '注册中...';
+
+  try {
+    if (loginMode === 'register') {
+      const data = await api('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ username, password }),
+      });
+      showToast(data.message || '注册成功，请登录', 'success');
+      loginMode = 'login';
+      applyLoginModeUI();
+      document.getElementById('loginPassword').value = '';
+    } else {
+      // 登录
+      const data = await api('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ username, password }),
+      });
+
+      authToken = data.token;
+      currentUser = data.user;
+      localStorage.setItem('fund_app_token', authToken);
+
+      hideLogin();
+      document.getElementById('userTag').textContent = '👤 ' + (data.user.nickname || data.user.username);
+
+      showToast('登录成功', 'success');
+
+      await loadFundsFromBackend();
+      await loadHistoryList();
+
+      document.getElementById('loginUsername').value = '';
+      document.getElementById('loginPassword').value = '';
+      errEl.textContent = '';
+    }
+  } catch (err) {
+    errEl.textContent = err.message;
+    if (err.message === '登录已过期，请重新登录') {
+      showLogin();
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = loginMode === 'login' ? '登 录' : '注 册';
+  }
+}
+
+function doLogout() {
+  if (confirm('确定要退出登录吗？\n退出后监控池数据仍会保留在云端。')) {
+    authToken = '';
+    currentUser = null;
+    localStorage.removeItem('fund_app_token');
+    fundPool = [];
+    renderFundList();
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('emptyState').style.display = 'flex';
+    document.getElementById('exportBtn').style.display = 'none';
+    showLogin();
+    showToast('已退出登录', 'info');
+  }
+}
+
+// Enter key support
+document.getElementById('loginPassword').addEventListener('keypress', e => {
+  if (e.key === 'Enter') doLogin();
+});
+document.getElementById('newPassword').addEventListener('keypress', e => {
+  if (e.key === 'Enter') doLogin();
+});
+document.getElementById('resetKey').addEventListener('keypress', e => {
+  if (e.key === 'Enter') document.getElementById('newPassword').focus();
+});
+document.getElementById('loginUsername').addEventListener('keypress', e => {
+  if (e.key === 'Enter') {
+    if (loginMode === 'reset') {
+      document.getElementById('resetKey').focus();
+    } else if (!document.getElementById('loginPassword').value) {
+      document.getElementById('loginPassword').focus();
+    } else {
+      doLogin();
+    }
+  }
+});
+
+// ══════════════════════════════════════════════════════════════════
+//  Fund Pool (synced with backend)
+// ══════════════════════════════════════════════════════════════════
+
+let fundPool = [];
+
+async function saveFundsToBackend() {
+  if (!authToken) return;
+  try {
+    await api('/api/user/funds', {
+      method: 'POST',
+      body: JSON.stringify({ funds: fundPool }),
+    });
+  } catch (err) {
+    console.warn('同步监控池失败:', err);
+  }
+}
+
+async function loadFundsFromBackend() {
+  if (!authToken) return;
+  try {
+    const data = await api('/api/user/funds');
+    if (data.funds && data.funds.length > 0) {
+      fundPool = data.funds.map(f => ({
+        code: f.code,
+        name: f.name || '',
+        type: f.type || '',
+        amount: f.amount || 0,
+        profit: f.profit || 0,
+      }));
+      renderFundList();
+    }
+  } catch (err) {
+    console.warn('加载监控池失败:', err);
+  }
+}
+
+function addFund() {
+  const code = document.getElementById('fundCode').value.trim();
+  const amount = parseFloat(document.getElementById('fundAmount').value) || 0;
+  const profit = parseFloat(document.getElementById('fundProfit').value) || 0;
+
+  if (!code || !/^\d{6}$/.test(code)) {
+    alert('请输入正确的6位基金代码');
+    return;
+  }
+  if (fundPool.some(f => f.code === code)) {
+    alert('该基金已在监控池中');
+    return;
+  }
+
+  fundPool.push({ code, amount, profit });
+  renderFundList();
+  saveFundsToBackend();
+
+  document.getElementById('fundCode').value = '';
+  document.getElementById('fundAmount').value = '';
+  document.getElementById('fundProfit').value = '';
+}
+
+function removeFund(code) {
+  fundPool = fundPool.filter(f => f.code !== code);
+  renderFundList();
+  saveFundsToBackend();
+}
+
+function clearAll() {
+  if (!confirm('确定要清空监控池吗？云端数据也会同步删除。')) return;
+  fundPool = [];
+  renderFundList();
+  saveFundsToBackend();
+}
+
+function renderFundList() {
+  const container = document.getElementById('fundList');
+  const clearBtn = document.getElementById('clearBtn');
+
+  if (fundPool.length === 0) {
+    container.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px">暂未添加基金</div>';
+    clearBtn.style.display = 'none';
+    return;
+  }
+  clearBtn.style.display = 'block';
+  container.innerHTML = fundPool.map(f => `
+    <div class="fund-item">
+      <div class="fund-info">
+        <span class="fund-code">${f.code}</span>
+        <span class="fund-detail">
+          ${f.name ? f.name + ' · ' : ''}
+          ${f.amount > 0 ? '¥' + f.amount.toLocaleString() : '未持仓'}
+          ${f.profit !== 0 ? ' | ' + (f.profit > 0 ? '+' : '') + '¥' + f.profit.toLocaleString() : ''}
+        </span>
+      </div>
+      <button class="remove-btn" onclick="removeFund('${f.code}')" title="移除">×</button>
+    </div>
+  `).join('');
+}
+
+// Enter key support for fund code
+document.getElementById('fundCode').addEventListener('keypress', e => {
+  if (e.key === 'Enter') addFund();
+});
+
+// ══════════════════════════════════════════════════════════════════
+//  History Panel
+// ══════════════════════════════════════════════════════════════════
+
+function toggleHistory() {
+  const panel = document.getElementById('historyPanel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) {
+    loadHistoryList();
+  }
+}
+
+async function loadHistoryList() {
+  if (!authToken) return;
+  const container = document.getElementById('historyList');
+  try {
+    const data = await api('/api/analysis/history?limit=50');
+    if (!data.snapshots || data.snapshots.length === 0) {
+      container.innerHTML = '<div class="history-empty">暂无历史分析记录<br><span style="font-size:12px;opacity:0.6">执行一次量化分析后将自动保存</span></div>';
+      return;
+    }
+
+    container.innerHTML = data.snapshots.map(s => {
+      const sigClass = {
+        '买入': 'signal-buy', '分批买入': 'signal-buy-part',
+        '持有': 'signal-hold', '观察': 'signal-watch',
+        '减持': 'signal-reduce', '卖出': 'signal-sell',
+      }[s.signal] || 'signal-watch';
+      const ret1m = s.returns_1m != null ? (s.returns_1m >= 0 ? '+' : '') + s.returns_1m.toFixed(2) + '%' : '—';
+      const ret3m = s.returns_3m != null ? (s.returns_3m >= 0 ? '+' : '') + s.returns_3m.toFixed(2) + '%' : '—';
+      const dd = s.cur_drawdown != null ? s.cur_drawdown.toFixed(1) + '%' : '—';
+
+      return `
+        <div class="history-item" onclick="loadHistorySnapshot(${s.id})">
+          <div class="hi-header">
+            <div>
+              <span class="hi-code">${s.fund_code}</span>
+              <span class="hi-name">${s.fund_name || ''}</span>
+            </div>
+            <span class="signal-badge ${sigClass}" style="font-size:11px;padding:3px 10px">${s.signal || '—'}</span>
+          </div>
+          <div class="hi-metrics">
+            <span>净值 <b style="color:var(--text-primary)">${s.latest_nav || '—'}</b></span>
+            <span>1月 <b style="color:${s.returns_1m >= 0 ? 'var(--green)' : 'var(--red)'}">${ret1m}</b></span>
+            <span>3月 <b style="color:${s.returns_3m >= 0 ? 'var(--green)' : 'var(--red)'}">${ret3m}</b></span>
+            <span>回撤 <b style="color:var(--red)">${dd}</b></span>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px">${s.generated_at || ''}</div>
+        </div>
+      `;
+    }).join('');
+  } catch (err) {
+    container.innerHTML = '<div class="history-empty">加载失败：' + err.message + '</div>';
+  }
+}
+
+async function loadHistorySnapshot(id) {
+  try {
+    const data = await api('/api/analysis/history/' + id);
+    if (data.snapshot && data.snapshot.analysis_json) {
+      const full = data.snapshot.analysis_json;
+      // Wrap in same format as /api/analyze response
+      renderResults({
+        generated_at: data.snapshot.generated_at,
+        results: [full],
+        portfolio: {},
+      });
+      toggleHistory(); // close panel
+      showToast('已加载历史分析', 'success');
+    }
+  } catch (err) {
+    showToast('加载失败：' + err.message, 'error');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  Analysis
+// ══════════════════════════════════════════════════════════════════
+
+async function startAnalysis() {
+  if (fundPool.length === 0) {
+    alert('请先添加基金代码');
+    return;
+  }
+
+  const overlay = document.getElementById('loadingOverlay');
+  const loadingText = document.getElementById('loadingText');
+  overlay.classList.add('active');
+  loadingText.textContent = '正在获取数据并分析...';
+
+  try {
+    const data = await api('/api/analyze', {
+      method: 'POST',
+      body: JSON.stringify({
+        funds: fundPool,
+        api_key: document.getElementById('apiKey').value.trim(),
+        model: document.getElementById('aiModel').value.trim() || 'deepseek-v4-flash',
+        base_url: document.getElementById('baseUrl').value.trim(),
+        total_capital: parseFloat(document.getElementById('totalCapital').value) || 100000,
+      }),
+    });
+
+    renderResults(data);
+
+    // Show export button
+    document.getElementById('exportBtn').style.display = 'block';
+
+    // Refresh history list in background
+    loadHistoryList();
+
+  } catch (err) {
+    if (err.message === '登录已过期，请重新登录') {
+      return; // already handled by api()
+    }
+    alert('分析出错：' + err.message);
+  } finally {
+    overlay.classList.remove('active');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  CSV Export
+// ══════════════════════════════════════════════════════════════════
+
+async function exportCSV() {
+  const overlay = document.getElementById('loadingOverlay');
+  overlay.classList.add('active');
+  document.getElementById('loadingText').textContent = '正在生成 CSV 报告...';
+
+  try {
+    const resp = await fetch('/api/export/csv', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + authToken,
+      },
+      body: JSON.stringify({
+        funds: fundPool,
+        api_key: document.getElementById('apiKey').value.trim(),
+        model: document.getElementById('aiModel').value.trim() || 'deepseek-v4-flash',
+        base_url: document.getElementById('baseUrl').value.trim(),
+        total_capital: parseFloat(document.getElementById('totalCapital').value) || 100000,
+      }),
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json();
+      throw new Error(err.error || '导出失败');
+    }
+
+    const blob = await resp.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'fund_report_' + new Date().toISOString().slice(0,10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (err) {
+    alert('CSV 导出失败：' + err.message);
+  } finally {
+    overlay.classList.remove('active');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  Render Results (same logic as before)
+// ══════════════════════════════════════════════════════════════════
+
+let chartInstances = {};
+
+function renderResults(data) {
+  document.getElementById('emptyState').style.display = 'none';
+  const container = document.getElementById('results');
+  container.style.display = 'block';
+
+  // Destroy old charts
+  Object.values(chartInstances).forEach(c => c.destroy());
+  chartInstances = {};
+
+  let html = `
+    <div class="result-header">
+      <h2>量化分析报告</h2>
+      <span class="result-time">${data.generated_at}</span>
+    </div>
+  `;
+
+  // Portfolio summary
+  if (data.portfolio && Object.keys(data.portfolio).length > 0) {
+    html += renderPortfolioSummary(data.portfolio, parseFloat(document.getElementById('totalCapital').value) || 100000, data);
+  }
+
+  // Each fund
+  data.results.forEach(r => {
+    if (r.error) {
+      html += `<div class="fund-card"><h3>${r.code} — ${r.error}</h3></div>`;
+      return;
+    }
+    html += renderFundCard(r);
+  });
+
+  container.innerHTML = html;
+
+  // Initialize charts after DOM render
+  setTimeout(() => {
+    data.results.forEach(r => {
+      if (!r.error && r.chart_data) {
+        initCharts(r.code, r.chart_data);
+      }
+    });
+  }, 100);
+
+  // Scroll to top of results
+  container.scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderPortfolioSummary(p, totalCapital, data) {
+  // Correlation data
+  let corrHtml = '';
+  if (p.avg_correlation !== undefined) {
+    const corrColor = p.avg_correlation < 0.3 ? 'var(--green)' : p.avg_correlation < 0.6 ? 'var(--yellow)' : 'var(--red)';
+    corrHtml = `
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+        <h4 style="font-size:14px;color:var(--text-secondary);margin-bottom:12px">🔗 组合相关性</h4>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:13px">
+          <div style="text-align:center">
+            <div style="color:var(--text-muted);font-size:12px">平均相关系数</div>
+            <div style="font-weight:700;color:${corrColor}">${p.avg_correlation}</div>
+            <div style="font-size:11px;color:var(--text-muted)">${p.correlation_quality || ''}</div>
+          </div>
+          <div style="text-align:center">
+            <div style="color:var(--text-muted);font-size:12px">加权预期年化收益</div>
+            <div style="font-weight:700;color:var(--green)">${fmtVal(p.weighted_expected_return)}%</div>
+          </div>
+          <div style="text-align:center">
+            <div style="color:var(--text-muted);font-size:12px">最大亏损占本金</div>
+            <div style="font-weight:700;color:var(--red)">${fmtVal(p.max_loss_ratio_pct)}%</div>
+          </div>
+        </div>
+        ${p.concentration_warnings && p.concentration_warnings.length ? '<div style="margin-top:10px">' + p.concentration_warnings.map(w => '<div class="alert-item alert-warning">' + w + '</div>').join('') + '</div>' : ''}
+        ${p.high_corr_pairs && p.high_corr_pairs.length ? '<div style="margin-top:8px;font-size:13px;color:var(--yellow)">⚠️ 高相关性配对(r>0.85): ' + p.high_corr_pairs.map(p => p.fund1 + '↔' + p.fund2 + '(' + p.correlation + ')').join(' / ') + '</div>' : ''}
+      </div>
+    `;
+  }
+
+  return `
+    <div class="portfolio-card">
+      <h3 style="font-size:16px;font-weight:700;color:var(--cyan)">📐 组合风险管理摘要</h3>
+      <div class="portfolio-grid">
+        <div class="portfolio-metric">
+          <div class="value up">¥${(p.total_invest || 0).toLocaleString()}</div>
+          <div class="label">建议总投入（${p.invest_ratio_pct || 0}% 仓位）</div>
+        </div>
+        <div class="portfolio-metric">
+          <div class="value" style="color:var(--cyan)">¥${(p.cash_reserved || 0).toLocaleString()}</div>
+          <div class="label">保留现金</div>
+        </div>
+        <div class="portfolio-metric">
+          <div class="value down">¥${(p.portfolio_var_95_daily || 0).toLocaleString()}</div>
+          <div class="label">组合日 VaR(95%)</div>
+        </div>
+        <div class="portfolio-metric">
+          <div class="value down">¥${(p.portfolio_max_loss || 0).toLocaleString()}</div>
+          <div class="label">极端最大亏损（${p.max_loss_ratio_pct || 0}%）</div>
+        </div>
+      </div>
+      ${corrHtml}
+      ${renderRiskMatrix(data)}
+    </div>
+  `;
+}
+
+function renderRiskMatrix(data) {
+  const funds = (data.results || []).filter(r => !r.error && r.risk_profile);
+  if (funds.length === 0) return '';
+
+  let rows = '';
+  funds.forEach(r => {
+    const rp = r.risk_profile;
+    const riskColor = rp.risk_level === '低风险' ? 'var(--green)' : rp.risk_level === '中等风险' ? 'var(--yellow)' : 'var(--red)';
+    const volVal = rp.vol != null ? rp.vol.toFixed(1) + '%' : '—';
+    const ddVal = rp.cur_dd != null ? rp.cur_dd.toFixed(1) + '%' : '—';
+    const maxDdVal = rp.max_dd != null ? rp.max_dd.toFixed(1) + '%' : '—';
+    const sharpeVal = rp.sharpe != null ? rp.sharpe.toFixed(2) : '—';
+    const pos = r.position || {};
+    const varVal = pos.var_95 ? '¥' + pos.var_95.toLocaleString() : '—';
+
+    rows += `
+      <tr>
+        <td style="font-weight:600">${r.name || r.code}</td>
+        <td style="color:${volColor(rp.vol)}">${rp.vol_label} ${volVal}</td>
+        <td style="color:${ddColor(rp.cur_dd)}">${rp.dd_label} ${ddVal}</td>
+        <td style="color:${ddColor(rp.max_dd)}">${maxDdVal}</td>
+        <td style="color:${sharpeColor(rp.sharpe)}">${rp.sharpe_label} ${sharpeVal}</td>
+        <td>${varVal}</td>
+        <td><span style="color:${riskColor};font-weight:700">${rp.risk_level}</span></td>
+      </tr>`;
+  });
+
+  return `
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+      <h4 style="font-size:14px;color:var(--text-secondary);margin-bottom:12px">🎯 风险矩阵</h4>
+      <div style="overflow-x:auto">
+        <table class="pos-table" style="min-width:700px">
+          <thead>
+            <tr>
+              <th>基金</th><th>波动率</th><th>当前回撤</th><th>最大回撤</th><th>夏普</th><th>日VaR</th><th>风险等级</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function volColor(v) { if (v == null) return 'var(--text-muted)'; return v < 12 ? 'var(--green)' : v < 20 ? 'var(--yellow)' : v < 30 ? 'var(--orange)' : 'var(--red)'; }
+function ddColor(v)  { if (v == null) return 'var(--text-muted)'; return v > -5 ? 'var(--green)' : v > -12 ? 'var(--yellow)' : v > -20 ? 'var(--orange)' : 'var(--red)'; }
+function sharpeColor(v) { if (v == null) return 'var(--text-muted)'; return v > 1.5 ? 'var(--green)' : v > 0.5 ? 'var(--cyan)' : v > 0 ? 'var(--yellow)' : 'var(--red)'; }
+
+function renderFundCard(r) {
+  const sig = r.signal.signal;
+  const sigClass = {
+    '买入': 'signal-buy', '分批买入': 'signal-buy-part',
+    '持有': 'signal-hold', '观察': 'signal-watch',
+    '减持': 'signal-reduce', '卖出': 'signal-sell',
+  }[sig] || 'signal-watch';
+
+  const ret = r.returns || {};
+  const rt = r.realtime || {};
+
+  // Realtime info
+  let rtHtml = '';
+  if (rt.gsz && !isNaN(rt.gsz)) {
+    const gszzlColor = rt.gszzl > 0 ? 'up' : rt.gszzl < 0 ? 'down' : '';
+    rtHtml = `
+      <div style="font-size:13px;color:var(--text-secondary);margin-top:4px">
+        今日估值: ${rt.gsz}
+        <span class="${gszzlColor}">${rt.gszzl >= 0 ? '+' : ''}${rt.gszzl}%</span>
+        ${rt.is_trading ? '<span style="color:var(--green)"> ● 盘中</span>' : '<span style="color:var(--text-muted)"> ○ 盘后</span>'}
+        <span style="color:var(--text-muted)">${rt.gztime || ''}</span>
+      </div>
+    `;
+  }
+
+  let html = `
+    <div class="fund-card" id="card-${r.code}">
+      <div class="card-header">
+        <div class="fund-title">
+          <span class="fund-name">${r.name}</span>
+          <span class="fund-code-tag">${r.code}</span>
+          <span class="fund-type-tag">${r.type}</span>
+        </div>
+        <span class="signal-badge ${sigClass}">${sig}</span>
+      </div>
+
+      <!-- Core Metrics -->
+      <div style="font-size:15px;margin-bottom:16px">
+        最新净值: <strong>${r.latest_nav}</strong>
+        <span style="color:var(--text-muted);font-size:13px">（${r.latest_date}）</span>
+      </div>
+      ${rtHtml}
+
+      <div class="metrics-grid">
+        ${metricBox('近1周', fmtRet(ret['1w']), retClass(ret['1w']))}
+        ${metricBox('近1月', fmtRet(ret['1m']), retClass(ret['1m']))}
+        ${metricBox('近3月', fmtRet(ret['3m']), retClass(ret['3m']))}
+        ${metricBox('近6月', fmtRet(ret['6m']), retClass(ret['6m']))}
+        ${metricBox('RSI', fmtVal(r.rsi), rsiClass(r.rsi))}
+        ${metricBox('MACD', r.macd.cross, r.macd.cross === '金叉' ? 'up' : 'down')}
+        ${metricBox('动量', r.momentum + '/100', momentumClass(r.momentum))}
+        ${metricBox('夏普', fmtVal(r.sharpe), r.sharpe > 1 ? 'up' : r.sharpe < 0 ? 'down' : '')}
+      </div>
+
+      <!-- Technical Details -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px">
+        <div>
+          <span style="color:var(--text-muted)">均线排列:</span> ${r.ma.trend}<br>
+          <span style="color:var(--text-muted)">MA5:</span> ${r.ma.ma5} &nbsp;
+          <span style="color:var(--text-muted)">MA20:</span> ${r.ma.ma20} &nbsp;
+          <span style="color:var(--text-muted)">MA60:</span> ${r.ma.ma60}
+        </div>
+        <div>
+          <span style="color:var(--text-muted)">布林带:</span> ${r.bollinger.position} &nbsp;
+          <span style="color:var(--text-muted)">带宽:</span> ${fmtVal(r.bollinger.band_width)}%<br>
+          <span style="color:var(--text-muted)">回踩信号:</span> ${r.pullback.summary}
+          <span style="color:var(--text-muted)">(${r.pullback.pullback_score}/10)</span>
+        </div>
+      </div>
+
+      <!-- Drawdown bar -->
+      <div style="margin-top:12px;font-size:13px">
+        <span style="color:var(--text-muted)">当前回撤:</span>
+        <span class="${r.drawdown.current_drawdown < -10 ? 'down' : ''}">${r.drawdown.current_drawdown}%</span>
+        &nbsp;&nbsp;
+        <span style="color:var(--text-muted)">历史最大回撤:</span>
+        <span class="down">${r.drawdown.max_drawdown}%</span>
+        &nbsp;&nbsp;
+        <span style="color:var(--text-muted)">年化波动率:</span> ${fmtVal(r.volatility)}%
+      </div>
+  `;
+
+  // User position analysis
+  if (r.user_amount > 0) {
+    const profitRate = r.user_amount > 0 ? ((r.user_profit / (r.user_amount - r.user_profit)) * 100) : 0;
+    html += `
+      <div class="user-pos-box">
+        <div class="card-section-title">💰 持仓分析</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:14px;text-align:center">
+          <div>
+            <div style="color:var(--text-muted);font-size:12px">持仓金额</div>
+            <div style="font-weight:700">¥${r.user_amount.toLocaleString()}</div>
+          </div>
+          <div>
+            <div style="color:var(--text-muted);font-size:12px">持仓收益</div>
+            <div class="${r.user_profit >= 0 ? 'up' : 'down'}" style="font-weight:700">
+              ${r.user_profit >= 0 ? '+' : ''}¥${r.user_profit.toLocaleString()}
+            </div>
+          </div>
+          <div>
+            <div style="color:var(--text-muted);font-size:12px">收益率</div>
+            <div class="${profitRate >= 0 ? 'up' : 'down'}" style="font-weight:700">
+              ${profitRate >= 0 ? '+' : ''}${profitRate.toFixed(2)}%
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Position advice
+  if (r.position) {
+    const pos = r.position;
+    html += `
+      <div class="card-section">
+        <div class="card-section-title">⚖️ 风险与仓位建议</div>
+    `;
+
+    if (pos.fuse_triggered) {
+      html += `<div class="alert-item alert-danger">⛔ 熔断触发: ${pos.fuse_reason}</div>`;
+    } else {
+      html += `
+        <div class="metrics-grid" style="margin-bottom:16px">
+          ${metricBox('Kelly仓位', (pos.kelly_fraction * 100).toFixed(1) + '%', '')}
+          ${metricBox('建议金额', '¥' + pos.suggested_amount.toLocaleString(), 'up')}
+          ${metricBox('盈亏比', '1:' + pos.risk_reward_ratio, '')}
+          ${metricBox('日VaR(95%)', '¥' + pos.var_95.toLocaleString(), 'down')}
+        </div>
+      `;
+
+      // Win rate reasoning
+      if (pos.win_rate_reason && pos.win_rate_reason !== '基础胜率估算') {
+        html += `
+          <div style="margin-bottom:12px;padding:10px 14px;background:var(--bg-primary);border-radius:6px;font-size:13px">
+            <span style="color:var(--text-muted)">🧠 胜率评估 (${(pos.win_rate * 100).toFixed(1)}%):</span>
+            <span style="color:var(--text-secondary)">${pos.win_rate_reason}</span>
+          </div>
+        `;
+      }
+
+      // Stop loss & take profit
+      if (pos.stop_losses && pos.stop_losses.length) {
+        html += `
+          <div class="sl-tp-grid">
+            <div class="sl-tp-box">
+              <h4>🛡️ 止损计划</h4>
+              ${pos.stop_losses.map(sl => `
+                <div class="sl-item">
+                  <span style="color:var(--text-muted)">${sl.label}</span>
+                  <span>
+                    <span class="down">${sl.nav}</span>
+                    <span style="color:var(--text-muted);font-size:11px"> (${sl.pct_from_current}%)</span>
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="sl-tp-box">
+              <h4>🎯 止盈计划</h4>
+              ${pos.take_profits.map(tp => `
+                <div class="tp-item">
+                  <span style="color:var(--text-muted)">${tp.label}</span>
+                  <span>
+                    <span class="up">${tp.nav}</span>
+                    <span style="color:var(--text-muted);font-size:11px"> (+${tp.pct_from_current}%)</span>
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // Execution plan
+      if (pos.advice_text) {
+        html += `
+          <div style="margin-top:12px;padding:12px;background:var(--bg-primary);border-radius:6px;font-size:13px">
+            <strong>💡 操作建议:</strong> ${pos.advice_text}
+          </div>
+        `;
+      }
+    }
+    html += '</div>';
+  }
+
+  // AI Decision
+  if (r.ai_decision && !r.ai_decision.error) {
+    const ai = r.ai_decision;
+    const conf = Math.round((ai.confidence || 0) * 100);
+    html += `
+      <div class="card-section">
+        <div class="card-section-title">🤖 AI 研判</div>
+        <div class="ai-box">
+          <div class="ai-grid">
+            <div class="ai-item"><span class="ai-label">AI信号: </span><span class="ai-value">${ai.ai_signal || '—'}</span></div>
+            <div class="ai-item"><span class="ai-label">评分: </span><span class="ai-value">${ai.ai_score || 0}</span></div>
+            <div class="ai-item"><span class="ai-label">置信度: </span><span class="ai-value">${conf}%</span></div>
+            <div class="ai-item"><span class="ai-label">风险等级: </span><span class="ai-value">${ai.risk_level || '—'}/5</span></div>
+            <div class="ai-item"><span class="ai-label">信号一致性: </span><span class="ai-value">${ai.signal_consistency || '—'}</span></div>
+            <div class="ai-item"><span class="ai-label">趋势强度: </span><span class="ai-value">${ai.trend_strength || '—'}</span></div>
+          </div>
+          ${ai.key_factors ? '<div style="font-size:13px;margin-bottom:8px"><strong>关键因素:</strong> ' + ai.key_factors.join(' / ') + '</div>' : ''}
+          ${ai.short_term_view ? '<div style="font-size:13px;margin-bottom:6px"><strong>短期展望:</strong> ' + ai.short_term_view + '</div>' : ''}
+          ${ai.risk_warning ? '<div style="font-size:13px;color:var(--yellow)"><strong>⚠️ 风险提示:</strong> ' + ai.risk_warning + '</div>' : ''}
+          ${ai.entry_timing ? '<div style="font-size:13px;color:var(--cyan)"><strong>🎯 入场时机:</strong> ' + ai.entry_timing + '</div>' : ''}
+        </div>
+      </div>
+    `;
+  } else if (r.ai_decision && r.ai_decision.error) {
+    // 显示 AI 错误信息，帮助用户排查
+    const errMsg = r.ai_decision.error || '未知错误';
+    html += `
+      <div class="card-section">
+        <div class="card-section-title">🤖 AI 研判 <span style="font-size:12px;color:var(--yellow);font-weight:normal">（未获取）</span></div>
+        <div class="ai-box" style="border-left-color:var(--yellow);background:rgba(234,179,8,0.05)">
+          <span style="font-size:13px;color:var(--yellow)">⚠️ ${escapeHtml(errMsg)}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // Alerts
+  if (r.alerts && r.alerts.length) {
+    html += `
+      <div class="card-section">
+        <div class="card-section-title">🔔 预警信息</div>
+        ${r.alerts.map(a => `
+          <div class="alert-item alert-${a.level}">${alertIcon(a.level)} ${a.msg}</div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  // Trend Structure
+  if (r.trend_structure) {
+    html += renderTrendStructure(r);
+  }
+
+  // Charts
+  html += `
+    <div class="card-section">
+      <div class="card-section-title">📈 技术图表</div>
+      <div class="chart-container">
+        <canvas id="chart-nav-${r.code}"></canvas>
+      </div>
+      <div class="chart-row">
+        <div class="chart-box">
+          <h4>MACD</h4>
+          <canvas id="chart-macd-${r.code}"></canvas>
+        </div>
+        <div class="chart-box">
+          <h4>RSI</h4>
+          <canvas id="chart-rsi-${r.code}"></canvas>
+        </div>
+      </div>
+    </div>
+  `;
+
+  html += '</div>'; // fund-card
+  return html;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  Charts (unchanged)
+// ══════════════════════════════════════════════════════════════════
+
+function initCharts(code, cd) {
+  const dates = cd.dates || [];
+
+  // --- NAV + MA + Bollinger ---
+  const navCtx = document.getElementById('chart-nav-' + code);
+  if (navCtx) {
+    const datasets = [
+      {
+        label: '净值',
+        data: cd.nav,
+        borderColor: '#e2e8f0',
+        backgroundColor: 'rgba(226,232,240,0.05)',
+        borderWidth: 2,
+        pointRadius: 0,
+        fill: true,
+        tension: 0.1,
+      },
+      {
+        label: 'MA5',
+        data: cd.ma5,
+        borderColor: '#f97316',
+        borderWidth: 1.2,
+        pointRadius: 0,
+        borderDash: [],
+      },
+      {
+        label: 'MA20',
+        data: cd.ma20,
+        borderColor: '#3b82f6',
+        borderWidth: 1.2,
+        pointRadius: 0,
+      },
+      {
+        label: 'MA60',
+        data: cd.ma60,
+        borderColor: '#8b5cf6',
+        borderWidth: 1.2,
+        pointRadius: 0,
+      },
+    ];
+
+    if (cd.boll_upper && cd.boll_upper.length) {
+      datasets.push({
+        label: '布林上轨',
+        data: cd.boll_upper,
+        borderColor: 'rgba(59,130,246,0.3)',
+        borderWidth: 1,
+        pointRadius: 0,
+        borderDash: [4, 4],
+      });
+      datasets.push({
+        label: '布林下轨',
+        data: cd.boll_lower,
+        borderColor: 'rgba(59,130,246,0.3)',
+        borderWidth: 1,
+        pointRadius: 0,
+        borderDash: [4, 4],
+        fill: '-1',
+        backgroundColor: 'rgba(59,130,246,0.05)',
+      });
+      datasets.push({
+        label: '布林中轨',
+        data: cd.boll_mid,
+        borderColor: 'rgba(148,163,184,0.4)',
+        borderWidth: 1,
+        pointRadius: 0,
+        borderDash: [4, 4],
+      });
+    }
+
+    chartInstances['nav-' + code] = new Chart(navCtx, {
+      type: 'line',
+      data: { labels: dates, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { labels: { color: '#94a3b8', font: { size: 11 } } },
+        },
+        scales: {
+          x: { ticks: { color: '#64748b', maxTicksLimit: 10, font: { size: 10 } }, grid: { color: 'rgba(42,58,78,0.3)' } },
+          y: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: 'rgba(42,58,78,0.3)' } },
+        },
+      },
+    });
+  }
+
+  // --- MACD ---
+  const macdCtx = document.getElementById('chart-macd-' + code);
+  if (macdCtx) {
+    chartInstances['macd-' + code] = new Chart(macdCtx, {
+      type: 'bar',
+      data: {
+        labels: dates,
+        datasets: [
+          {
+            label: 'HIST',
+            data: cd.hist,
+            backgroundColor: cd.hist.map(v => v >= 0 ? 'rgba(239,68,68,0.6)' : 'rgba(16,185,129,0.6)'),
+            type: 'bar',
+          },
+          {
+            label: 'DIF',
+            data: cd.dif,
+            borderColor: '#3b82f6',
+            borderWidth: 1.2,
+            pointRadius: 0,
+            type: 'line',
+          },
+          {
+            label: 'DEA',
+            data: cd.dea,
+            borderColor: '#f97316',
+            borderWidth: 1.2,
+            pointRadius: 0,
+            type: 'line',
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#94a3b8', font: { size: 10 } } } },
+        scales: {
+          x: { ticks: { color: '#64748b', maxTicksLimit: 8, font: { size: 9 } }, grid: { color: 'rgba(42,58,78,0.2)' } },
+          y: { ticks: { color: '#64748b', font: { size: 9 } }, grid: { color: 'rgba(42,58,78,0.2)' } },
+        },
+      },
+    });
+  }
+
+  // --- RSI ---
+  const rsiCtx = document.getElementById('chart-rsi-' + code);
+  if (rsiCtx) {
+    chartInstances['rsi-' + code] = new Chart(rsiCtx, {
+      type: 'line',
+      data: {
+        labels: dates,
+        datasets: [{
+          label: 'RSI(14)',
+          data: cd.rsi,
+          borderColor: '#8b5cf6',
+          borderWidth: 1.5,
+          pointRadius: 0,
+          fill: false,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#94a3b8', font: { size: 10 } } },
+          annotation: {
+            annotations: {
+              line70: { type: 'line', yMin: 70, yMax: 70, borderColor: 'rgba(239,68,68,0.5)', borderDash: [4, 4], borderWidth: 1 },
+              line30: { type: 'line', yMin: 30, yMax: 30, borderColor: 'rgba(16,185,129,0.5)', borderDash: [4, 4], borderWidth: 1 },
+            }
+          }
+        },
+        scales: {
+          x: { ticks: { color: '#64748b', maxTicksLimit: 8, font: { size: 9 } }, grid: { color: 'rgba(42,58,78,0.2)' } },
+          y: { min: 0, max: 100, ticks: { color: '#64748b', font: { size: 9 } }, grid: { color: 'rgba(42,58,78,0.2)' } },
+        },
+      },
+    });
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  Trend Structure
+// ══════════════════════════════════════════════════════════════════
+
+function renderTrendStructure(r) {
+  const ts = r.trend_structure;
+  if (!ts) return '';
+
+  const strengthColor = ts.strength >= 70 ? 'var(--green)' : ts.strength >= 50 ? 'var(--cyan)' : ts.strength >= 30 ? 'var(--yellow)' : 'var(--red)';
+
+  let levelsHtml = '';
+  const levels = ts.key_levels || {};
+  for (const [name, info] of Object.entries(levels)) {
+    const distColor = info.distance_pct > 0 ? 'var(--green)' : 'var(--red)';
+    const distSign = info.distance_pct > 0 ? '+' : '';
+    levelsHtml += `
+      <tr>
+        <td>${name}</td>
+        <td>${info.value}</td>
+        <td style="color:var(--text-muted)">${info.type}</td>
+        <td style="color:${distColor}">${distSign}${info.distance_pct}%</td>
+      </tr>`;
+  }
+
+  const total = (ts.bull_signals || 0) + (ts.bear_signals || 0);
+  const bullPct = total > 0 ? (ts.bull_signals / total * 100) : 50;
+  const bearPct = 100 - bullPct;
+
+  return `
+    <div class="card-section">
+      <div class="card-section-title">🔍 趋势结构分析</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px">趋势阶段</div>
+          <div style="font-size:22px;font-weight:700">${ts.phase_emoji || ''} ${ts.phase || '—'}</div>
+        </div>
+        <div>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px">趋势强度</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="flex:1;height:8px;background:var(--bg-primary);border-radius:4px;overflow:hidden">
+              <div style="width:${ts.strength || 0}%;height:100%;background:${strengthColor};border-radius:4px;transition:width 0.8s"></div>
+            </div>
+            <span style="font-weight:700;font-size:15px;color:${strengthColor}">${ts.strength || 0}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px;font-size:13px">
+        <div style="text-align:center;padding:10px;background:var(--bg-primary);border-radius:6px">
+          <div style="color:var(--text-muted)">近期高点</div>
+          <div style="font-weight:700;color:var(--red)">${ts.recent_high || '—'}</div>
+          <div style="color:var(--text-muted);font-size:11px">距当前 ${ts.high_dist_pct != null ? ts.high_dist_pct + '%' : '—'}</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:var(--bg-primary);border-radius:6px">
+          <div style="color:var(--text-muted)">当前净值</div>
+          <div style="font-weight:700;font-size:16px;color:var(--text-primary)">${r.latest_nav}</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:var(--bg-primary);border-radius:6px">
+          <div style="color:var(--text-muted)">近期低点</div>
+          <div style="font-weight:700;color:var(--green)">${ts.recent_low || '—'}</div>
+          <div style="color:var(--text-muted);font-size:11px">距当前 ${ts.low_dist_pct != null ? '+' + ts.low_dist_pct + '%' : '—'}</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px">
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">📍 关键价位</div>
+        <table class="pos-table">
+          <thead><tr><th>名称</th><th>价位</th><th>类型</th><th>距离</th></tr></thead>
+          <tbody>${levelsHtml || '<tr><td colspan="4" style="color:var(--text-muted)">暂无关键价位数据</td></tr>'}</tbody>
+        </table>
+      </div>
+
+      <div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:6px">⚔️ 多空力量对比</div>
+        <div style="display:flex;height:20px;border-radius:4px;overflow:hidden;font-size:11px;font-weight:600;text-align:center;line-height:20px">
+          <div style="width:${bullPct}%;background:rgba(16,185,129,0.3);color:var(--green)">${ts.bull_signals || 0} 多方</div>
+          <div style="width:${bearPct}%;background:rgba(239,68,68,0.3);color:var(--red)">${ts.bear_signals || 0} 空方</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:2px">
+          <span>多方信号：均线多头/MACD金叉/RSI低位/Boll下轨/动量强势</span>
+          <span>空方信号：均线空头/MACD死叉/RSI高位/Boll上轨/动量弱势</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  Helpers
+// ══════════════════════════════════════════════════════════════════
+
+function metricBox(label, value, cls) {
+  return `<div class="metric-box"><div class="label">${label}</div><div class="value ${cls}">${value}</div></div>`;
+}
+
+function fmtRet(v) {
+  if (v === null || v === undefined || isNaN(v)) return '—';
+  return (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+}
+
+function fmtVal(v) {
+  if (v === null || v === undefined || isNaN(v)) return '—';
+  return typeof v === 'number' ? v.toFixed(2) : v;
+}
+
+function retClass(v) {
+  if (v === null || v === undefined || isNaN(v)) return '';
+  return v > 0 ? 'up' : v < 0 ? 'down' : '';
+}
+
+function rsiClass(v) {
+  if (isNaN(v)) return '';
+  return v > 70 ? 'down' : v < 30 ? 'up' : '';
+}
+
+function momentumClass(v) {
+  return v >= 60 ? 'up' : v <= 40 ? 'down' : '';
+}
+
+function alertIcon(level) {
+  return { danger: '🔴', warning: '🟡', caution: '🟠', info: '🔵', ok: '🟢' }[level] || '•';
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  AI API 地址 — 默认阿里云 DashScope（百炼）
+//
+//  默认行为：始终使用 DashScope（它已支持千问/DeepSeek/GLM 等模型）。
+//  如果持有 DeepSeek 或智谱的"直连 Key"，请勾选下方「自动匹配」开关，
+//  切换模型时会自动匹配对应的平台地址。
+// ══════════════════════════════════════════════════════════════════
+
+const DEFAULT_BASE_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1';
+
+const MODEL_URL_MAP = {
+  deepseek:   'https://api.deepseek.com',
+  qwen:       'https://dashscope.aliyuncs.com/compatible-mode/v1',
+  glm:        'https://open.bigmodel.cn/api/paas/v4',
+  chatglm:    'https://open.bigmodel.cn/api/paas/v4',
+};
+
+function detectBaseUrl(model) {
+  const ml = (model || '').toLowerCase();
+  for (const [prefix, url] of Object.entries(MODEL_URL_MAP)) {
+    if (ml.startsWith(prefix)) return url;
+  }
+  return DEFAULT_BASE_URL;
+}
+
+function isAutoMatchEnabled() {
+  const cb = document.getElementById('autoMatchUrl');
+  return cb && cb.checked;
+}
+
+function onModelChange() {
+  // 开关 OFF → 始终 DashScope（阿里 Key 用户）
+  // 开关 ON  → 按模型自动匹配平台地址（直连 Key 用户）
+  if (!isAutoMatchEnabled()) return;
+
+  const model = document.getElementById('aiModel').value;
+  const input = document.getElementById('baseUrl');
+  if (input) {
+    input.value = detectBaseUrl(model);
+  }
+}
+
+function onAutoMatchToggle() {
+  const input = document.getElementById('baseUrl');
+  if (!input) return;
+
+  if (isAutoMatchEnabled()) {
+    // 开启自动匹配 → 立即按当前模型设置地址
+    const model = document.getElementById('aiModel').value;
+    input.value = detectBaseUrl(model);
+  } else {
+    // 关闭 → 恢复 DashScope 默认
+    input.value = DEFAULT_BASE_URL;
+  }
+}
+
+// 初始化 base_url 默认值
+document.addEventListener('DOMContentLoaded', () => {
+  const baseUrlInput = document.getElementById('baseUrl');
+  if (baseUrlInput && !baseUrlInput.value.trim()) {
+    baseUrlInput.value = DEFAULT_BASE_URL;
+  }
+});
+
+// ══════════════════════════════════════════════════════════════════
+//  Init
+// ══════════════════════════════════════════════════════════════════
+
+async function initApp() {
+  // Check if user is already logged in
+  if (authToken) {
+    try {
+      const data = await api('/api/auth/me');
+      currentUser = data.user;
+      hideLogin();
+      document.getElementById('userTag').textContent = '👤 ' + (data.user.nickname || data.user.phone);
+      await loadFundsFromBackend();
+      await loadHistoryList();
+      return;
+    } catch (err) {
+      // Token invalid → show login
+      authToken = '';
+      localStorage.removeItem('fund_app_token');
+      currentUser = null;
+    }
+  }
+  showLogin();
+}
+
+renderFundList();
+initApp();
+</script>
+</body>
+</html>
