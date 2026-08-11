@@ -1,5 +1,7 @@
 # 基金量化实验室
 
+**公开访问：** [fund-signal-lab-huoye.ssw-yejing.chatgpt.site](https://fund-signal-lab-huoye.ssw-yejing.chatgpt.site)
+
 一个面向学习与研究的基金量化分析项目。仓库同时保留原始 Python/Flask 桌面与 Web 版本，并新增可公开托管的 Cloudflare Worker 版本。
 
 ## 公开版功能
